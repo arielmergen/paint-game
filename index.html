@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="blank-fullscreen">
+  <meta name="theme-color" content="#FF6B6B">
+  <title>Deditos 🎨</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; touch-action: none; user-select: none; }
+
+    :root {
+      --rojo: #FF4757;
+      --naranja: #FF7F50;
+      --amarillo: #FFD700;
+      --verde: #2ED573;
+      --azul: #1E90FF;
+      --violeta: #A855F7;
+      --rosa: #FF69B4;
+      --marron: #8B4513;
+      --negro: #2C2C2C;
+      --blanco: #FFFFFF;
+      --fondo: #FFF9F0;
+      --crema: #FFF3DC;
+    }
+
+    body {
+      background: var(--fondo);
+      font-family: 'Nunito', 'Comic Sans MS', 'Chalkboard SE', cursive;
+      overflow: hidden;
+      height: 100dvh;
+      width: 100vw;
+    }
+
+    /* ===== PANTALLA INICIO ===== */
+    #screen-home {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100dvh;
+      gap: 28px;
+      background: linear-gradient(160deg, #FFF0DC 0%, #FFE0F0 50%, #E0F0FF 100%);
+    }
+
+    .logo {
+      font-size: 72px;
+      animation: bounce 1.5s infinite ease-in-out;
+      filter: drop-shadow(0 4px 0 rgba(0,0,0,0.1));
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-14px) rotate(3deg); }
+    }
+
+    .app-title {
+      font-size: 52px;
+      font-weight: 900;
+      color: #FF4757;
+      text-shadow: 4px 4px 0 #FFD700, 6px 6px 0 rgba(0,0,0,0.08);
+      letter-spacing: -1px;
+    }
+
+    .home-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      width: 85%;
+      max-width: 360px;
+    }
+
+    .btn-mode {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 22px 28px;
+      border: none;
+      border-radius: 28px;
+      font-size: 28px;
+      font-weight: 900;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 6px 0 rgba(0,0,0,0.15);
+      transition: transform 0.1s, box-shadow 0.1s;
+      active: scale(0.96);
+    }
+
+    .btn-mode:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,0.15); }
+
+    .btn-colorear {
+      background: linear-gradient(135deg, #FF6B9D, #FF4757);
+      color: white;
+    }
+
+    .btn-deditos {
+      background: linear-gradient(135deg, #4ECDC4, #1E90FF);
+      color: white;
+    }
+
+    .btn-emoji { font-size: 38px; }
+    .btn-text { font-size: 26px; }
+
+    /* ===== PANTALLA GENERAL ===== */
+    .screen {
+      display: none;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100vw;
+    }
+    .screen.active { display: flex; }
+
+    /* ===== TOPBAR ===== */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: white;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.07);
+      z-index: 10;
+      flex-shrink: 0;
+    }
+
+    .btn-icon {
+      width: 58px;
+      height: 58px;
+      border: none;
+      border-radius: 18px;
+      font-size: 28px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.12);
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .btn-icon:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,0.12); }
+
+    .btn-home { background: #FFE066; }
+    .btn-clear { background: #FF6B6B; color: white; }
+    .btn-save  { background: #2ED573; color: white; }
+    .btn-undo  { background: #E8E8E8; }
+
+    .topbar-title {
+      font-size: 22px;
+      font-weight: 900;
+      color: #333;
+    }
+
+    .topbar-actions { display: flex; gap: 10px; }
+
+    /* ===== PALETA DE COLORES ===== */
+    .palette {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: white;
+      box-shadow: 0 -3px 0 rgba(0,0,0,0.06);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .color-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 4px solid transparent;
+      cursor: pointer;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+      transition: transform 0.1s, border-color 0.1s;
+      flex-shrink: 0;
+    }
+    .color-btn:active { transform: scale(0.88); }
+    .color-btn.selected {
+      border-color: #333;
+      transform: scale(1.18);
+      box-shadow: 0 4px 0 rgba(0,0,0,0.25);
+    }
+
+    .brush-sizes {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-left: 6px;
+    }
+    .size-btn {
+      background: #f0f0f0;
+      border: 3px solid transparent;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s, border-color 0.1s;
+    }
+    .size-btn.selected { border-color: #333; background: #e0e0e0; }
+    .size-btn:nth-child(1) { width: 32px; height: 32px; }
+    .size-btn:nth-child(2) { width: 42px; height: 42px; }
+    .size-btn:nth-child(3) { width: 52px; height: 52px; }
+    .size-dot {
+      background: #333;
+      border-radius: 50%;
+    }
+
+    /* ===== MODO DEDITOS ===== */
+    #screen-deditos { background: var(--fondo); }
+    #canvas-deditos {
+      flex: 1;
+      display: block;
+      background: white;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* ===== MODO COLOREAR ===== */
+    #screen-colorear { background: var(--crema); }
+
+    .dibujos-scroll {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .dibujos-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      flex-shrink: 0;
+    }
+
+    .btn-nav {
+      width: 64px;
+      height: 64px;
+      border: none;
+      border-radius: 50%;
+      background: white;
+      font-size: 30px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.12);
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .btn-nav:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,0.12); }
+
+    .dibujo-counter {
+      font-size: 20px;
+      font-weight: 900;
+      color: #888;
+    }
+
+    #svg-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      overflow: hidden;
+    }
+
+    #svg-container svg {
+      max-height: 100%;
+      max-width: 100%;
+      touch-action: none;
+    }
+
+    /* ===== MODAL CONFIRMACIÓN ===== */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal {
+      background: white;
+      border-radius: 28px;
+      padding: 32px 28px;
+      max-width: 320px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.2);
+    }
+    .modal-emoji { font-size: 56px; margin-bottom: 12px; }
+    .modal-title { font-size: 26px; font-weight: 900; color: #333; margin-bottom: 8px; }
+    .modal-text { font-size: 18px; color: #666; margin-bottom: 24px; }
+    .modal-buttons { display: flex; gap: 14px; justify-content: center; }
+    .modal-btn {
+      padding: 16px 24px;
+      border: none;
+      border-radius: 18px;
+      font-size: 20px;
+      font-weight: 900;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.12);
+    }
+    .modal-btn-yes { background: #FF4757; color: white; }
+    .modal-btn-no  { background: #E8E8E8; color: #333; }
+
+    /* ===== TOAST ===== */
+    .toast {
+      position: fixed;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%) translateY(40px);
+      background: #2C2C2C;
+      color: white;
+      padding: 14px 24px;
+      border-radius: 50px;
+      font-size: 18px;
+      font-weight: 700;
+      opacity: 0;
+      transition: all 0.3s;
+      z-index: 200;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+<!-- PANTALLA INICIO -->
+<div id="screen-home">
+  <div class="logo">🎨</div>
+  <div class="app-title">Deditos</div>
+  <div class="home-buttons">
+    <button class="btn-mode btn-colorear" onclick="goColorear()">
+      <span class="btn-emoji">🖍️</span>
+      <span class="btn-text">Colorear</span>
+    </button>
+    <button class="btn-mode btn-deditos" onclick="goDeditos()">
+      <span class="btn-emoji">☝️</span>
+      <span class="btn-text">Pintar</span>
+    </button>
+  </div>
+</div>
+
+<!-- PANTALLA DEDITOS (lienzo libre) -->
+<div id="screen-deditos" class="screen">
+  <div class="topbar">
+    <button class="btn-icon btn-home" onclick="goHome()">🏠</button>
+    <span class="topbar-title">☝️ Pintar</span>
+    <div class="topbar-actions">
+      <button class="btn-icon btn-undo" onclick="undo()" id="btn-undo">↩️</button>
+      <button class="btn-icon btn-clear" onclick="askClear('deditos')">🗑️</button>
+      <button class="btn-icon btn-save" onclick="saveCanvas()">💾</button>
+    </div>
+  </div>
+  <canvas id="canvas-deditos"></canvas>
+  <div class="palette" id="palette-deditos"></div>
+</div>
+
+<!-- PANTALLA COLOREAR -->
+<div id="screen-colorear" class="screen">
+  <div class="topbar">
+    <button class="btn-icon btn-home" onclick="goHome()">🏠</button>
+    <span class="topbar-title">🖍️ Colorear</span>
+    <div class="topbar-actions">
+      <button class="btn-icon btn-clear" onclick="askClear('colorear')">🗑️</button>
+      <button class="btn-icon btn-save" onclick="saveColorear()">💾</button>
+    </div>
+  </div>
+  <div id="svg-container"></div>
+  <div class="dibujos-nav">
+    <button class="btn-nav" onclick="prevDibujo()">◀️</button>
+    <span class="dibujo-counter" id="dibujo-counter">1 / 6</span>
+    <button class="btn-nav" onclick="nextDibujo()">▶️</button>
+  </div>
+  <div class="palette" id="palette-colorear"></div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-emoji">🗑️</div>
+    <div class="modal-title">¿Borrar todo?</div>
+    <div class="modal-text">Se va a limpiar el dibujo</div>
+    <div class="modal-buttons">
+      <button class="modal-btn modal-btn-no" onclick="closeModal()">No</button>
+      <button class="modal-btn modal-btn-yes" onclick="confirmClear()">Sí</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== COLORES =====
+const COLORS = [
+  { hex: '#FF4757', name: 'rojo' },
+  { hex: '#FF7F50', name: 'naranja' },
+  { hex: '#FFD700', name: 'amarillo' },
+  { hex: '#2ED573', name: 'verde' },
+  { hex: '#1E90FF', name: 'azul' },
+  { hex: '#A855F7', name: 'violeta' },
+  { hex: '#FF69B4', name: 'rosa' },
+  { hex: '#8B4513', name: 'marrón' },
+  { hex: '#2C2C2C', name: 'negro' },
+  { hex: '#FFFFFF', name: 'blanco', border: true },
+];
+
+const BRUSH_SIZES = [8, 20, 36];
+let currentColor = '#FF4757';
+let currentSize = 20;
+let clearTarget = null;
+
+// ===== NAVEGACIÓN =====
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-home').style.display = 'none';
+  const el = document.getElementById(id);
+  if (el) el.classList.add('active');
+}
+
+function goHome() {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-home').style.display = 'flex';
+}
+
+function goColorear() {
+  document.getElementById('screen-home').style.display = 'none';
+  show('screen-colorear');
+  renderDibujo();
+}
+
+function goDeditos() {
+  document.getElementById('screen-home').style.display = 'none';
+  show('screen-deditos');
+  initCanvas();
+}
+
+// ===== PALETA =====
+function buildPalette(containerId) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+
+  // Colores
+  const colorsDiv = document.createElement('div');
+  colorsDiv.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap;justify-content:center;';
+  COLORS.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'color-btn' + (c.hex === currentColor ? ' selected' : '');
+    btn.style.background = c.hex;
+    if (c.border) btn.style.border = '4px solid #ddd';
+    btn.dataset.color = c.hex;
+    btn.setAttribute('aria-label', c.name);
+    btn.onclick = () => {
+      currentColor = c.hex;
+      document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('selected'));
+      document.querySelectorAll(`[data-color="${c.hex}"]`).forEach(b => b.classList.add('selected'));
+    };
+    colorsDiv.appendChild(btn);
+  });
+  container.appendChild(colorsDiv);
+
+  // Tamaños
+  const sizesDiv = document.createElement('div');
+  sizesDiv.className = 'brush-sizes';
+  BRUSH_SIZES.forEach((s, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'size-btn' + (s === currentSize ? ' selected' : '');
+    btn.dataset.size = s;
+    const dot = document.createElement('div');
+    dot.className = 'size-dot';
+    dot.style.width = dot.style.height = (s * 0.7) + 'px';
+    btn.appendChild(dot);
+    btn.onclick = () => {
+      currentSize = s;
+      document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('selected'));
+      document.querySelectorAll(`[data-size="${s}"]`).forEach(b => b.classList.add('selected'));
+    };
+    sizesDiv.appendChild(btn);
+  });
+  container.appendChild(sizesDiv);
+}
+
+buildPalette('palette-deditos');
+buildPalette('palette-colorear');
+
+// ===== CANVAS LIBRE =====
+const canvas = document.getElementById('canvas-deditos');
+const ctx = canvas.getContext('2d');
+let drawing = false;
+let lastX = 0, lastY = 0;
+let history = [];
+
+function initCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = canvas.offsetHeight || (window.innerHeight - 200);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  history = [];
+}
+
+function saveState() {
+  if (history.length > 20) history.shift();
+  history.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+}
+
+function undo() {
+  if (history.length > 0) {
+    ctx.putImageData(history.pop(), 0, 0);
+  }
+}
+
+function getPos(e) {
+  const rect = canvas.getBoundingClientRect();
+  const src = e.touches ? e.touches[0] : e;
+  return {
+    x: (src.clientX - rect.left) * (canvas.width / rect.width),
+    y: (src.clientY - rect.top) * (canvas.height / rect.height)
+  };
+}
+
+function startDraw(e) {
+  e.preventDefault();
+  drawing = true;
+  saveState();
+  const pos = getPos(e);
+  lastX = pos.x; lastY = pos.y;
+  ctx.beginPath();
+  ctx.arc(pos.x, pos.y, currentSize / 2, 0, Math.PI * 2);
+  ctx.fillStyle = currentColor;
+  ctx.fill();
+}
+
+function draw(e) {
+  e.preventDefault();
+  if (!drawing) return;
+  const pos = getPos(e);
+  ctx.beginPath();
+  ctx.moveTo(lastX, lastY);
+  ctx.lineTo(pos.x, pos.y);
+  ctx.strokeStyle = currentColor;
+  ctx.lineWidth = currentSize;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+  lastX = pos.x; lastY = pos.y;
+}
+
+function stopDraw(e) { drawing = false; }
+
+canvas.addEventListener('mousedown', startDraw);
+canvas.addEventListener('mousemove', draw);
+canvas.addEventListener('mouseup', stopDraw);
+canvas.addEventListener('touchstart', startDraw, { passive: false });
+canvas.addEventListener('touchmove', draw, { passive: false });
+canvas.addEventListener('touchend', stopDraw);
+
+function clearCanvas() {
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  history = [];
+}
+
+function saveCanvas() {
+  const link = document.createElement('a');
+  link.download = 'mi-dibujo.png';
+  link.href = canvas.toDataURL();
+  link.click();
+  showToast('✅ ¡Guardado!');
+}
+
+// ===== SVG DIBUJOS =====
+const DIBUJOS = [
+  // 1. Sol
+  { nombre: '☀️ Sol', svg: `
+    <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" id="colorear-svg">
+      <circle cx="150" cy="150" r="60" fill="white" stroke="#333" stroke-width="5" data-zona="sol-cuerpo"/>
+      <line x1="150" y1="70" x2="150" y2="40" stroke="#333" stroke-width="5" stroke-linecap="round"/>
+      <line x1="150" y1="230" x2="150" y2="260" stroke="#333" stroke-width="5" stroke-linecap="round"/>
+      <line x1="70" y1="150" x2="40" y2="150" stroke="#333" stroke-width="5" stroke-linecap="round"/>
+      <line x1="230" y1="150" x2="260" y2="150" stroke="#333" stroke-width="5" stroke-linecap="round"/>
+      <line x1="97" y1="97" x2="76" y2="76" stroke="#333" stroke-width="5" stroke-linecap="round"/>
+      <line x1="203" y1="203" x2="224" y2="224" stroke="#333" stroke-width="5" stroke-linecap="round"/>
+      <line x1="203" y1="97" x2="224" y2="76" stroke="#333" stroke-width="5" stroke-linecap="round"/>
+      <line x1="97" y1="203" x2="76" y2="224" stroke="#333" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="135" cy="140" r="8" fill="#333" data-zona="ojo-izq"/>
+      <circle cx="165" cy="140" r="8" fill="#333" data-zona="ojo-der"/>
+      <path d="M 130 165 Q 150 182 170 165" fill="none" stroke="#333" stroke-width="5" stroke-linecap="round"/>
+    </svg>`
+  },
+  // 2. Gatito
+  { nombre: '🐱 Gatito', svg: `
+    <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" id="colorear-svg">
+      <ellipse cx="150" cy="175" rx="75" ry="85" fill="white" stroke="#333" stroke-width="5" data-zona="cuerpo"/>
+      <circle cx="150" cy="110" r="55" fill="white" stroke="#333" stroke-width="5" data-zona="cabeza"/>
+      <polygon points="105,68 90,30 120,62" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="oreja-izq"/>
+      <polygon points="195,68 210,30 180,62" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="oreja-der"/>
+      <circle cx="130" cy="108" r="10" fill="#333" data-zona="ojo-izq"/>
+      <circle cx="170" cy="108" r="10" fill="#333" data-zona="ojo-der"/>
+      <circle cx="150" cy="122" r="7" fill="#FFB6C1" stroke="#333" stroke-width="3" data-zona="nariz"/>
+      <path d="M 150 129 L 135 140" fill="none" stroke="#333" stroke-width="4" stroke-linecap="round"/>
+      <path d="M 150 129 L 165 140" fill="none" stroke="#333" stroke-width="4" stroke-linecap="round"/>
+      <line x1="120" y1="118" x2="88" y2="112" stroke="#333" stroke-width="3" stroke-linecap="round"/>
+      <line x1="120" y1="124" x2="88" y2="124" stroke="#333" stroke-width="3" stroke-linecap="round"/>
+      <line x1="180" y1="118" x2="212" y2="112" stroke="#333" stroke-width="3" stroke-linecap="round"/>
+      <line x1="180" y1="124" x2="212" y2="124" stroke="#333" stroke-width="3" stroke-linecap="round"/>
+      <path d="M 185 220 Q 210 230 205 255 Q 190 260 180 240" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="cola"/>
+    </svg>`
+  },
+  // 3. Arcoíris
+  { nombre: '🌈 Arcoíris', svg: `
+    <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" id="colorear-svg">
+      <path d="M 30 220 A 120 120 0 0 1 270 220" fill="white" stroke="#FF4757" stroke-width="18" fill="none" data-zona="arco1"/>
+      <path d="M 50 220 A 100 100 0 0 1 250 220" fill="white" stroke="#FF7F50" stroke-width="18" fill="none" data-zona="arco2"/>
+      <path d="M 70 220 A 80 80 0 0 1 230 220" fill="white" stroke="#FFD700" stroke-width="18" fill="none" data-zona="arco3"/>
+      <path d="M 90 220 A 60 60 0 0 1 210 220" fill="white" stroke="#2ED573" stroke-width="18" fill="none" data-zona="arco4"/>
+      <path d="M 110 220 A 40 40 0 0 1 190 220" fill="white" stroke="#1E90FF" stroke-width="18" fill="none" data-zona="arco5"/>
+      <path d="M 130 220 A 20 20 0 0 1 170 220" fill="white" stroke="#A855F7" stroke-width="18" fill="none" data-zona="arco6"/>
+      <circle cx="60" cy="100" r="30" fill="white" stroke="#ddd" stroke-width="3" data-zona="nube1"/>
+      <circle cx="90" cy="85" r="36" fill="white" stroke="#ddd" stroke-width="3" data-zona="nube1"/>
+      <circle cx="125" cy="92" r="28" fill="white" stroke="#ddd" stroke-width="3" data-zona="nube1"/>
+      <circle cx="220" cy="100" r="30" fill="white" stroke="#ddd" stroke-width="3" data-zona="nube2"/>
+      <circle cx="245" cy="85" r="34" fill="white" stroke="#ddd" stroke-width="3" data-zona="nube2"/>
+      <circle cx="210" cy="88" r="28" fill="white" stroke="#ddd" stroke-width="3" data-zona="nube2"/>
+    </svg>`
+  },
+  // 4. Mariposa
+  { nombre: '🦋 Mariposa', svg: `
+    <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" id="colorear-svg">
+      <ellipse cx="100" cy="130" rx="75" ry="55" fill="white" stroke="#333" stroke-width="5" data-zona="ala-sup-izq"/>
+      <ellipse cx="200" cy="130" rx="75" ry="55" fill="white" stroke="#333" stroke-width="5" data-zona="ala-sup-der"/>
+      <ellipse cx="108" cy="195" rx="55" ry="38" fill="white" stroke="#333" stroke-width="5" data-zona="ala-inf-izq"/>
+      <ellipse cx="192" cy="195" rx="55" ry="38" fill="white" stroke="#333" stroke-width="5" data-zona="ala-inf-der"/>
+      <ellipse cx="150" cy="155" rx="10" ry="60" fill="white" stroke="#333" stroke-width="5" data-zona="cuerpo"/>
+      <circle cx="150" cy="88" r="14" fill="white" stroke="#333" stroke-width="5" data-zona="cabeza"/>
+      <line x1="143" y1="78" x2="128" y2="60" stroke="#333" stroke-width="4" stroke-linecap="round"/>
+      <line x1="157" y1="78" x2="172" y2="60" stroke="#333" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="128" cy="58" r="5" fill="#333"/>
+      <circle cx="172" cy="58" r="5" fill="#333"/>
+      <circle cx="146" cy="90" r="5" fill="#333"/>
+      <circle cx="154" cy="90" r="5" fill="#333"/>
+    </svg>`
+  },
+  // 5. Árbol
+  { nombre: '🌳 Árbol', svg: `
+    <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" id="colorear-svg">
+      <rect x="130" y="210" width="40" height="70" rx="6" fill="white" stroke="#333" stroke-width="5" data-zona="tronco"/>
+      <circle cx="150" cy="140" r="80" fill="white" stroke="#333" stroke-width="5" data-zona="copa"/>
+      <circle cx="105" cy="175" r="45" fill="white" stroke="#333" stroke-width="5" data-zona="copa-izq"/>
+      <circle cx="195" cy="175" r="45" fill="white" stroke="#333" stroke-width="5" data-zona="copa-der"/>
+      <circle cx="105" cy="108" r="40" fill="white" stroke="#333" stroke-width="5" data-zona="copa-sup-izq"/>
+      <circle cx="195" cy="108" r="40" fill="white" stroke="#333" stroke-width="5" data-zona="copa-sup-der"/>
+    </svg>`
+  },
+  // 6. Pez
+  { nombre: '🐟 Pez', svg: `
+    <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" id="colorear-svg">
+      <ellipse cx="145" cy="155" rx="95" ry="65" fill="white" stroke="#333" stroke-width="5" data-zona="cuerpo"/>
+      <polygon points="240,155 285,110 285,200" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="cola"/>
+      <circle cx="82" cy="140" r="14" fill="#333" data-zona="ojo"/>
+      <circle cx="78" cy="136" r="5" fill="white"/>
+      <path d="M 55 155 Q 70 170 85 155" fill="none" stroke="#333" stroke-width="4" stroke-linecap="round"/>
+      <path d="M 120 95 Q 145 75 170 95" fill="white" stroke="#333" stroke-width="5" stroke-linecap="round" data-zona="aleta-sup"/>
+      <path d="M 130 215 Q 145 230 160 215" fill="white" stroke="#333" stroke-width="5" stroke-linecap="round" data-zona="aleta-inf"/>
+      <path d="M 100 130 Q 145 120 185 130" fill="none" stroke="#ddd" stroke-width="3"/>
+      <path d="M 95 155 Q 145 145 190 155" fill="none" stroke="#ddd" stroke-width="3"/>
+      <path d="M 100 178 Q 145 168 185 178" fill="none" stroke="#ddd" stroke-width="3"/>
+    </svg>`
+  },
+];
+
+let dibujoActual = 0;
+let coloresZonas = {};
+
+function renderDibujo() {
+  coloresZonas = {};
+  const container = document.getElementById('svg-container');
+  container.innerHTML = DIBUJOS[dibujoActual].svg;
+  document.getElementById('dibujo-counter').textContent = `${dibujoActual + 1} / ${DIBUJOS.length}`;
+
+  const svg = container.querySelector('svg');
+  if (!svg) return;
+
+  // Pintar zonas al tocar
+  svg.querySelectorAll('[data-zona]').forEach(el => {
+    const handler = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const zona = el.getAttribute('data-zona');
+      // Pintar todos los elementos de la misma zona
+      svg.querySelectorAll(`[data-zona="${zona}"]`).forEach(z => {
+        z.style.fill = currentColor;
+        coloresZonas[zona] = currentColor;
+      });
+      // Feedback visual
+      el.style.transform = 'scale(1.02)';
+      setTimeout(() => el.style.transform = '', 200);
+    };
+    el.addEventListener('click', handler);
+    el.addEventListener('touchstart', handler, { passive: false });
+    el.style.cursor = 'pointer';
+    el.style.transition = 'transform 0.15s';
+  });
+}
+
+function prevDibujo() {
+  dibujoActual = (dibujoActual - 1 + DIBUJOS.length) % DIBUJOS.length;
+  renderDibujo();
+}
+function nextDibujo() {
+  dibujoActual = (dibujoActual + 1) % DIBUJOS.length;
+  renderDibujo();
+}
+
+function clearColorear() {
+  renderDibujo();
+}
+
+function saveColorear() {
+  const svg = document.querySelector('#svg-container svg');
+  if (!svg) return;
+  const svgData = new XMLSerializer().serializeToString(svg);
+  const blob = new Blob([svgData], { type: 'image/svg+xml' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.download = `mi-dibujo-${DIBUJOS[dibujoActual].nombre}.svg`;
+  link.href = url;
+  link.click();
+  URL.revokeObjectURL(url);
+  showToast('✅ ¡Guardado!');
+}
+
+// ===== MODAL =====
+function askClear(target) {
+  clearTarget = target;
+  document.getElementById('modal').classList.add('active');
+}
+function closeModal() {
+  document.getElementById('modal').classList.remove('active');
+  clearTarget = null;
+}
+function confirmClear() {
+  closeModal();
+  if (clearTarget === 'deditos') clearCanvas();
+  else if (clearTarget === 'colorear') clearColorear();
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ===== RESIZE =====
+window.addEventListener('resize', () => {
+  if (document.getElementById('screen-deditos').classList.contains('active')) {
+    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    initCanvas();
+    ctx.putImageData(imageData, 0, 0);
+  }
+});
+
+// Mostrar home al inicio
+goHome();
+</script>
+</body>
+</html>
