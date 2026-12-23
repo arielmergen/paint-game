@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="blank-fullscreen">
   <meta name="theme-color" content="#FF6B6B">
@@ -100,6 +100,11 @@
       color: white;
     }
 
+    .btn-puzzle {
+      background: linear-gradient(135deg, #FFB347, #A855F7);
+      color: white;
+    }
+
     .btn-emoji { font-size: 38px; }
     .btn-text { font-size: 26px; }
 
@@ -177,9 +182,8 @@
     }
     .color-btn:active { transform: scale(0.88); }
     .color-btn.selected {
-      border-color: #333;
-      transform: scale(1.18);
-      box-shadow: 0 4px 0 rgba(0,0,0,0.25);
+      transform: scale(1.08);
+      box-shadow: 0 0 0 3px white, 0 0 0 7px #333;
     }
 
     .brush-sizes {
@@ -210,7 +214,11 @@
     /* ===== MODO DEDITOS ===== */
     #screen-deditos { background: var(--fondo); }
     #canvas-deditos {
-      flex: 1;
+      flex: 1 1 0;
+      min-height: 0;
+      width: 100%;
+      object-fit: none;
+      object-position: 0 0;
       display: block;
       background: white;
       cursor: crosshair;
@@ -268,6 +276,30 @@
       touch-action: none;
     }
 
+    /* ===== MODO ROMPECABEZAS ===== */
+    #screen-puzzle { background: #E8F4FF; }
+    #screen-puzzle .topbar { justify-content: flex-start; gap: 14px; }
+    #screen-puzzle .btn-home { margin-right: auto; }
+    #puzzle-area { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+    #puzzle-area canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+    .puzzle-tablero { background: white; border-radius: 6px; box-shadow: 0 0 0 4px white, 0 6px 14px rgba(0,0,0,0.15); }
+    .puzzle-pieza { cursor: grab; filter: drop-shadow(0 3px 3px rgba(0,0,0,0.3)); transition: transform 0.25s; z-index: 2; }
+    .puzzle-pieza.agarrada { transition: none; z-index: 5; }
+    .puzzle-pieza.puesta { pointer-events: none; filter: none; z-index: 1; }
+    .btn-puzzle-nav { background: #F3F0FF; }
+    .puzzle-fiesta {
+      display: none;
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 14px;
+      text-align: center;
+      font-size: 64px;
+      animation: bounce 1s infinite ease-in-out;
+      pointer-events: none;
+    }
+    .puzzle-fiesta.active { display: block; }
+
     /* ===== MODAL CONFIRMACIÓN ===== */
     .modal-overlay {
       display: none;
@@ -291,7 +323,7 @@
     .modal-emoji { font-size: 56px; margin-bottom: 12px; }
     .modal-title { font-size: 26px; font-weight: 900; color: #333; margin-bottom: 8px; }
     .modal-text { font-size: 18px; color: #666; margin-bottom: 24px; }
-    .modal-buttons { display: flex; gap: 14px; justify-content: center; }
+    .modal-buttons { display: flex; gap: 24px; justify-content: center; align-items: center; }
     .modal-btn {
       padding: 16px 24px;
       border: none;
@@ -302,8 +334,10 @@
       cursor: pointer;
       box-shadow: 0 4px 0 rgba(0,0,0,0.12);
     }
-    .modal-btn-yes { background: #FF4757; color: white; }
-    .modal-btn-no  { background: #E8E8E8; color: #333; }
+    .modal-btn span { display: block; font-size: 44px; }
+    .modal-btn-no  { background: #2ED573; color: white; padding: 18px 26px; }
+    .modal-btn-yes { background: #E8E8E8; color: #333; padding: 12px 14px; font-size: 16px; }
+    .modal-btn-yes span { font-size: 28px; }
 
     /* ===== TOAST ===== */
     .toast {
@@ -324,6 +358,59 @@
       white-space: nowrap;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* En Colorear se pinta la zona entera: el tamaño del pincel no se usa */
+    #palette-colorear .brush-sizes { display: none; }
+
+    /* ===== CELULAR ACOSTADO ===== */
+    @media (max-height: 500px) and (orientation: landscape) {
+      .topbar { padding: 4px 14px; }
+      .btn-icon { width: 44px; height: 44px; font-size: 22px; }
+      .palette { padding: 6px 10px; flex-wrap: nowrap; }
+      .palette > div:first-child { flex-wrap: nowrap !important; }
+      .color-btn { width: 38px; height: 38px; }
+      .brush-sizes { flex-direction: row; align-items: center; }
+      #svg-container { padding: 4px; min-height: 0; }
+      .dibujos-nav { position: absolute; left: 0; right: 0; top: 45%; pointer-events: none; }
+      .dibujos-nav button { pointer-events: auto; }
+      .dibujo-counter { display: none; }
+      #screen-home { gap: 12px; }
+      #screen-home .logo { display: none; }
+      .home-buttons { flex-direction: row; max-width: 700px; }
+      .btn-mode { flex: 1; padding: 16px; gap: 8px; }
+      .btn-text { font-size: 20px; }
+    }
+
+    /* ===== CELULAR ===== */
+    @media (max-width: 700px) and (orientation: portrait) {
+      .topbar { padding: 8px 12px; padding-top: calc(8px + env(safe-area-inset-top)); }
+      .btn-mode { padding: 18px 24px; }
+      .btn-icon { width: 48px; height: 48px; border-radius: 15px; font-size: 24px; }
+      .topbar-title { font-size: 20px; }
+
+      /* Las flechas van en la barra de arriba, en lugar del título */
+      #screen-colorear { position: relative; }
+      #screen-colorear .topbar-title { display: none; }
+      .dibujos-nav {
+        position: absolute;
+        top: calc(8px + env(safe-area-inset-top));
+        left: 60px;
+        right: 176px;
+        z-index: 11;
+        padding: 0;
+        justify-content: center;
+        gap: 10px;
+      }
+      .btn-nav { width: 48px; height: 48px; font-size: 24px; background: #F3F0FF; }
+      .dibujo-counter { display: none; }
+      #svg-container { padding: 6px; min-height: 0; }
+
+      .palette { flex-direction: column; gap: 10px; padding: 10px 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+      .palette > div:first-child { display: grid !important; grid-template-columns: repeat(6, 1fr); gap: 14px !important; width: 100%; }
+      .color-btn { width: 100%; height: 46px; border-radius: 16px; }
+      .color-btn.selected { transform: none; }
+      .brush-sizes { flex-direction: row; align-items: center; gap: 24px; margin-left: 0; }
+    }
   </style>
 </head>
 <body>
@@ -340,6 +427,10 @@
     <button class="btn-mode btn-deditos" onclick="goDeditos()">
       <span class="btn-emoji">☝️</span>
       <span class="btn-text">Pintar</span>
+    </button>
+    <button class="btn-mode btn-puzzle" onclick="goPuzzle()">
+      <span class="btn-emoji">🧩</span>
+      <span class="btn-text">Rompecabezas</span>
     </button>
   </div>
 </div>
@@ -365,6 +456,7 @@
     <button class="btn-icon btn-home" onclick="goHome()">🏠</button>
     <span class="topbar-title">🖍️ Colorear</span>
     <div class="topbar-actions">
+      <button class="btn-icon btn-undo" onclick="undoColorear()">↩️</button>
       <button class="btn-icon btn-clear" onclick="askClear('colorear')">🗑️</button>
       <button class="btn-icon btn-save" onclick="saveColorear()">💾</button>
     </div>
@@ -372,10 +464,20 @@
   <div id="svg-container"></div>
   <div class="dibujos-nav">
     <button class="btn-nav" onclick="prevDibujo()">◀️</button>
-    <span class="dibujo-counter" id="dibujo-counter">1 / 6</span>
+    <span class="dibujo-counter" id="dibujo-counter">1 / 14</span>
     <button class="btn-nav" onclick="nextDibujo()">▶️</button>
   </div>
   <div class="palette" id="palette-colorear"></div>
+</div>
+
+<!-- PANTALLA ROMPECABEZAS -->
+<div id="screen-puzzle" class="screen">
+  <div class="topbar">
+    <button class="btn-icon btn-home" onclick="goHome()" aria-label="Inicio">🏠</button>
+    <button class="btn-icon btn-puzzle-nav" onclick="cambiarPuzzle(-1)" aria-label="Anterior">◀️</button>
+    <button class="btn-icon btn-puzzle-nav" onclick="cambiarPuzzle(1)" aria-label="Siguiente">▶️</button>
+  </div>
+  <div id="puzzle-area"></div>
 </div>
 
 <!-- MODAL -->
@@ -385,8 +487,8 @@
     <div class="modal-title">¿Borrar todo?</div>
     <div class="modal-text">Se va a limpiar el dibujo</div>
     <div class="modal-buttons">
-      <button class="modal-btn modal-btn-no" onclick="closeModal()">No</button>
-      <button class="modal-btn modal-btn-yes" onclick="confirmClear()">Sí</button>
+      <button class="modal-btn modal-btn-no" onclick="closeModal()"><span>🎨</span>Seguir</button>
+      <button class="modal-btn modal-btn-yes" onclick="confirmClear()"><span>🗑️</span>Borrar</button>
     </div>
   </div>
 </div>
@@ -404,6 +506,8 @@ const COLORS = [
   { hex: '#1E90FF', name: 'azul' },
   { hex: '#A855F7', name: 'violeta' },
   { hex: '#FF69B4', name: 'rosa' },
+  { hex: '#FFD9B8', name: 'piel clara' },
+  { hex: '#C68642', name: 'piel oscura' },
   { hex: '#8B4513', name: 'marrón' },
   { hex: '#2C2C2C', name: 'negro' },
   { hex: '#FFFFFF', name: 'blanco', border: true },
@@ -413,6 +517,15 @@ const BRUSH_SIZES = [8, 20, 36];
 let currentColor = '#FF4757';
 let currentSize = 20;
 let clearTarget = null;
+
+// ===== GUARDADO LOCAL =====
+// Sin almacenamiento (modo privado o lleno) el juego sigue, solo que no recuerda
+function leer(clave) {
+  try { return localStorage.getItem(clave); } catch (e) { return null; }
+}
+function guardar(clave, valor) {
+  try { localStorage.setItem(clave, valor); } catch (e) {}
+}
 
 // ===== NAVEGACIÓN =====
 function show(id) {
@@ -436,7 +549,7 @@ function goColorear() {
 function goDeditos() {
   document.getElementById('screen-home').style.display = 'none';
   show('screen-deditos');
-  initCanvas();
+  ajustarCanvas();
 }
 
 // ===== PALETA =====
@@ -494,12 +607,32 @@ let drawing = false;
 let lastX = 0, lastY = 0;
 let history = [];
 
-function initCanvas() {
-  canvas.width = window.innerWidth;
-  canvas.height = canvas.offsetHeight || (window.innerHeight - 200);
+let lienzoListo = false;
+
+// El lienzo solo crece: al achicarse la pantalla se ve recortado, pero no se pierde nada
+function ajustarCanvas() {
+  const w = Math.max(canvas.clientWidth, lienzoListo ? canvas.width : 0);
+  const h = Math.max(canvas.clientHeight, lienzoListo ? canvas.height : 0);
+  if (lienzoListo && w === canvas.width && h === canvas.height) return;
+  const previo = lienzoListo ? ctx.getImageData(0, 0, canvas.width, canvas.height) : null;
+  canvas.width = w;
+  canvas.height = h;
   ctx.fillStyle = '#FFFFFF';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  history = [];
+  ctx.fillRect(0, 0, w, h);
+  if (previo) ctx.putImageData(previo, 0, 0);
+  if (!lienzoListo) {
+    lienzoListo = true;
+    const guardado = leer('deditos-lienzo');
+    if (guardado) {
+      const img = new Image();
+      img.onload = () => ctx.drawImage(img, 0, 0);
+      img.src = guardado;
+    }
+  }
+}
+
+function guardarLienzo() {
+  guardar('deditos-lienzo', canvas.toDataURL());
 }
 
 function saveState() {
@@ -510,6 +643,7 @@ function saveState() {
 function undo() {
   if (history.length > 0) {
     ctx.putImageData(history.pop(), 0, 0);
+    guardarLienzo();
   }
 }
 
@@ -517,8 +651,8 @@ function getPos(e) {
   const rect = canvas.getBoundingClientRect();
   const src = e.touches ? e.touches[0] : e;
   return {
-    x: (src.clientX - rect.left) * (canvas.width / rect.width),
-    y: (src.clientY - rect.top) * (canvas.height / rect.height)
+    x: src.clientX - rect.left,
+    y: src.clientY - rect.top
   };
 }
 
@@ -549,7 +683,10 @@ function draw(e) {
   lastX = pos.x; lastY = pos.y;
 }
 
-function stopDraw(e) { drawing = false; }
+function stopDraw(e) {
+  if (drawing) guardarLienzo();
+  drawing = false;
+}
 
 canvas.addEventListener('mousedown', startDraw);
 canvas.addEventListener('mousemove', draw);
@@ -559,9 +696,10 @@ canvas.addEventListener('touchmove', draw, { passive: false });
 canvas.addEventListener('touchend', stopDraw);
 
 function clearCanvas() {
+  saveState();
   ctx.fillStyle = '#FFFFFF';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  history = [];
+  guardarLienzo();
 }
 
 function saveCanvas() {
@@ -574,136 +712,698 @@ function saveCanvas() {
 
 // ===== SVG DIBUJOS =====
 const DIBUJOS = [
-  // 1. Sol
-  { nombre: '☀️ Sol', svg: `
+  // 1. Helado
+  { nombre: '🍦 Helado', svg: `
     <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" id="colorear-svg">
-      <circle cx="150" cy="150" r="60" fill="white" stroke="#333" stroke-width="5" data-zona="sol-cuerpo"/>
-      <line x1="150" y1="70" x2="150" y2="40" stroke="#333" stroke-width="5" stroke-linecap="round"/>
-      <line x1="150" y1="230" x2="150" y2="260" stroke="#333" stroke-width="5" stroke-linecap="round"/>
-      <line x1="70" y1="150" x2="40" y2="150" stroke="#333" stroke-width="5" stroke-linecap="round"/>
-      <line x1="230" y1="150" x2="260" y2="150" stroke="#333" stroke-width="5" stroke-linecap="round"/>
-      <line x1="97" y1="97" x2="76" y2="76" stroke="#333" stroke-width="5" stroke-linecap="round"/>
-      <line x1="203" y1="203" x2="224" y2="224" stroke="#333" stroke-width="5" stroke-linecap="round"/>
-      <line x1="203" y1="97" x2="224" y2="76" stroke="#333" stroke-width="5" stroke-linecap="round"/>
-      <line x1="97" y1="203" x2="76" y2="224" stroke="#333" stroke-width="5" stroke-linecap="round"/>
-      <circle cx="135" cy="140" r="8" fill="#333" data-zona="ojo-izq"/>
-      <circle cx="165" cy="140" r="8" fill="#333" data-zona="ojo-der"/>
-      <path d="M 130 165 Q 150 182 170 165" fill="none" stroke="#333" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="150" cy="32" r="17" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="cereza"/>
+      <circle cx="150" cy="88" r="42" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="bocha-arriba"/>
+      <circle cx="114" cy="138" r="40" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="bocha-izq"/>
+      <circle cx="186" cy="138" r="40" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="bocha-der"/>
+      <path d="M 88 165 L 212 165 L 150 290 Z" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="cono"/>
+      <g pointer-events="none">
+        <path d="M 129 165 L 170 248 M 171 165 L 191 206 M 171 165 L 130 248 M 129 165 L 109 206" fill="none" stroke="#333" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="136" cy="74" r="5" fill="#333"/>
+        <circle cx="164" cy="74" r="5" fill="#333"/>
+        <path d="M 138 86 Q 150 98 162 86" fill="none" stroke="#333" stroke-width="5" stroke-linecap="round"/>
+      </g>
     </svg>`
   },
-  // 2. Gatito
-  { nombre: '🐱 Gatito', svg: `
+  // 2. Flor
+  { nombre: '🌸 Flor', svg: `
     <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" id="colorear-svg">
-      <ellipse cx="150" cy="175" rx="75" ry="85" fill="white" stroke="#333" stroke-width="5" data-zona="cuerpo"/>
-      <circle cx="150" cy="110" r="55" fill="white" stroke="#333" stroke-width="5" data-zona="cabeza"/>
-      <polygon points="105,68 90,30 120,62" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="oreja-izq"/>
-      <polygon points="195,68 210,30 180,62" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="oreja-der"/>
-      <circle cx="130" cy="108" r="10" fill="#333" data-zona="ojo-izq"/>
-      <circle cx="170" cy="108" r="10" fill="#333" data-zona="ojo-der"/>
-      <circle cx="150" cy="122" r="7" fill="#FFB6C1" stroke="#333" stroke-width="3" data-zona="nariz"/>
-      <path d="M 150 129 L 135 140" fill="none" stroke="#333" stroke-width="4" stroke-linecap="round"/>
-      <path d="M 150 129 L 165 140" fill="none" stroke="#333" stroke-width="4" stroke-linecap="round"/>
-      <line x1="120" y1="118" x2="88" y2="112" stroke="#333" stroke-width="3" stroke-linecap="round"/>
-      <line x1="120" y1="124" x2="88" y2="124" stroke="#333" stroke-width="3" stroke-linecap="round"/>
-      <line x1="180" y1="118" x2="212" y2="112" stroke="#333" stroke-width="3" stroke-linecap="round"/>
-      <line x1="180" y1="124" x2="212" y2="124" stroke="#333" stroke-width="3" stroke-linecap="round"/>
-      <path d="M 185 220 Q 210 230 205 255 Q 190 260 180 240" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="cola"/>
+      <rect x="142" y="150" width="16" height="135" rx="4" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="tallo"/>
+      <path d="M 142 250 Q 85 250 75 200 Q 130 200 142 250 Z" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="hoja-izq"/>
+      <path d="M 158 235 Q 215 235 225 185 Q 170 185 158 235 Z" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="hoja-der"/>
+      <circle cx="202" cy="100" r="32" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="petalo1"/>
+      <circle cx="176" cy="145" r="32" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="petalo2"/>
+      <circle cx="124" cy="145" r="32" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="petalo3"/>
+      <circle cx="98" cy="100" r="32" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="petalo4"/>
+      <circle cx="124" cy="55" r="32" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="petalo5"/>
+      <circle cx="176" cy="55" r="32" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="petalo6"/>
+      <circle cx="150" cy="100" r="32" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="centro"/>
+      <g pointer-events="none">
+        <circle cx="139" cy="94" r="5" fill="#333"/>
+        <circle cx="161" cy="94" r="5" fill="#333"/>
+        <path d="M 138 108 Q 150 120 162 108" fill="none" stroke="#333" stroke-width="5" stroke-linecap="round"/>
+      </g>
     </svg>`
   },
-  // 3. Arcoíris
-  { nombre: '🌈 Arcoíris', svg: `
+  // 3. Casa
+  { nombre: '🏠 Casa', svg: `
     <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" id="colorear-svg">
-      <path d="M 30 220 A 120 120 0 0 1 270 220" fill="white" stroke="#FF4757" stroke-width="18" fill="none" data-zona="arco1"/>
-      <path d="M 50 220 A 100 100 0 0 1 250 220" fill="white" stroke="#FF7F50" stroke-width="18" fill="none" data-zona="arco2"/>
-      <path d="M 70 220 A 80 80 0 0 1 230 220" fill="white" stroke="#FFD700" stroke-width="18" fill="none" data-zona="arco3"/>
-      <path d="M 90 220 A 60 60 0 0 1 210 220" fill="white" stroke="#2ED573" stroke-width="18" fill="none" data-zona="arco4"/>
-      <path d="M 110 220 A 40 40 0 0 1 190 220" fill="white" stroke="#1E90FF" stroke-width="18" fill="none" data-zona="arco5"/>
-      <path d="M 130 220 A 20 20 0 0 1 170 220" fill="white" stroke="#A855F7" stroke-width="18" fill="none" data-zona="arco6"/>
-      <circle cx="60" cy="100" r="30" fill="white" stroke="#ddd" stroke-width="3" data-zona="nube1"/>
-      <circle cx="90" cy="85" r="36" fill="white" stroke="#ddd" stroke-width="3" data-zona="nube1"/>
-      <circle cx="125" cy="92" r="28" fill="white" stroke="#ddd" stroke-width="3" data-zona="nube1"/>
-      <circle cx="220" cy="100" r="30" fill="white" stroke="#ddd" stroke-width="3" data-zona="nube2"/>
-      <circle cx="245" cy="85" r="34" fill="white" stroke="#ddd" stroke-width="3" data-zona="nube2"/>
-      <circle cx="210" cy="88" r="28" fill="white" stroke="#ddd" stroke-width="3" data-zona="nube2"/>
+      <circle cx="48" cy="48" r="30" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="sol"/>
+      <rect x="200" y="50" width="30" height="70" rx="2" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="chimenea"/>
+      <rect x="65" y="135" width="170" height="135" rx="4" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="pared"/>
+      <path d="M 150 40 L 262 140 L 38 140 Z" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="techo"/>
+      <circle cx="150" cy="103" r="20" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="ventana-techo"/>
+      <rect x="125" y="190" width="50" height="80" rx="6" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="puerta"/>
+      <rect x="78" y="165" width="36" height="40" rx="4" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="ventana-izq"/>
+      <rect x="186" y="165" width="36" height="40" rx="4" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="ventana-der"/>
+      <rect x="10" y="268" width="280" height="24" rx="8" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="pasto"/>
+      <g pointer-events="none">
+        <circle cx="164" cy="232" r="4" fill="#333"/>
+      </g>
     </svg>`
   },
-  // 4. Mariposa
-  { nombre: '🦋 Mariposa', svg: `
+  // 4. Tortuga
+  { nombre: '🐢 Tortuga', svg: `
     <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" id="colorear-svg">
-      <ellipse cx="100" cy="130" rx="75" ry="55" fill="white" stroke="#333" stroke-width="5" data-zona="ala-sup-izq"/>
-      <ellipse cx="200" cy="130" rx="75" ry="55" fill="white" stroke="#333" stroke-width="5" data-zona="ala-sup-der"/>
-      <ellipse cx="108" cy="195" rx="55" ry="38" fill="white" stroke="#333" stroke-width="5" data-zona="ala-inf-izq"/>
-      <ellipse cx="192" cy="195" rx="55" ry="38" fill="white" stroke="#333" stroke-width="5" data-zona="ala-inf-der"/>
-      <ellipse cx="150" cy="155" rx="10" ry="60" fill="white" stroke="#333" stroke-width="5" data-zona="cuerpo"/>
-      <circle cx="150" cy="88" r="14" fill="white" stroke="#333" stroke-width="5" data-zona="cabeza"/>
-      <line x1="143" y1="78" x2="128" y2="60" stroke="#333" stroke-width="4" stroke-linecap="round"/>
-      <line x1="157" y1="78" x2="172" y2="60" stroke="#333" stroke-width="4" stroke-linecap="round"/>
-      <circle cx="128" cy="58" r="5" fill="#333"/>
-      <circle cx="172" cy="58" r="5" fill="#333"/>
-      <circle cx="146" cy="90" r="5" fill="#333"/>
-      <circle cx="154" cy="90" r="5" fill="#333"/>
+      <path d="M 215 205 Q 215 125 255 125 Q 290 128 285 165 Q 280 200 240 215 Z" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="cabeza"/>
+      <path d="M 50 180 L 4 170 Q 4 215 45 222 Z" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="cola"/>
+      <rect x="62" y="205" width="48" height="55" rx="16" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="pata-izq"/>
+      <rect x="165" y="205" width="48" height="55" rx="16" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="pata-der"/>
+      <path d="M 35 215 A 100 120 0 0 1 235 215 Z" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="caparazon"/>
+      <circle cx="135" cy="145" r="30" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="mancha1"/>
+      <circle cx="82" cy="180" r="22" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="mancha2"/>
+      <circle cx="188" cy="180" r="22" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="mancha3"/>
+      <rect x="28" y="205" width="214" height="22" rx="11" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="borde"/>
+      <g pointer-events="none">
+        <circle cx="258" cy="152" r="7" fill="#333"/>
+        <path d="M 258 178 Q 270 182 277 172" fill="none" stroke="#333" stroke-width="5" stroke-linecap="round"/>
+      </g>
     </svg>`
   },
-  // 5. Árbol
-  { nombre: '🌳 Árbol', svg: `
+  // 5. Ballena
+  { nombre: '🐳 Ballena', svg: `
     <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" id="colorear-svg">
-      <rect x="130" y="210" width="40" height="70" rx="6" fill="white" stroke="#333" stroke-width="5" data-zona="tronco"/>
-      <circle cx="150" cy="140" r="80" fill="white" stroke="#333" stroke-width="5" data-zona="copa"/>
-      <circle cx="105" cy="175" r="45" fill="white" stroke="#333" stroke-width="5" data-zona="copa-izq"/>
-      <circle cx="195" cy="175" r="45" fill="white" stroke="#333" stroke-width="5" data-zona="copa-der"/>
-      <circle cx="105" cy="108" r="40" fill="white" stroke="#333" stroke-width="5" data-zona="copa-sup-izq"/>
-      <circle cx="195" cy="108" r="40" fill="white" stroke="#333" stroke-width="5" data-zona="copa-sup-der"/>
+      <path d="M 85 88 Q 40 80 52 42 Q 88 48 85 88 Z" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="agua-izq"/>
+      <path d="M 125 88 Q 170 80 158 42 Q 122 48 125 88 Z" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="agua-der"/>
+      <path d="M 105 12 Q 132 48 105 74 Q 78 48 105 12 Z" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="agua-medio"/>
+      <path d="M 242 160 Q 200 130 210 85 Q 242 88 251 115 Q 262 88 292 88 Q 299 135 260 160 Z" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="cola"/>
+      <path d="M 18 180 Q 20 95 115 95 Q 195 95 226 158 Q 234 148 244 142 L 264 154 Q 258 260 130 260 Q 20 260 18 180 Z" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="cuerpo"/>
+      <path d="M 20 200 Q 90 232 205 238 Q 175 260 130 260 Q 32 260 20 200 Z" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="panza"/>
+      <path d="M 135 175 Q 190 170 198 215 Q 150 225 135 175 Z" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="aleta"/>
+      <circle cx="98" cy="178" r="13" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="cachete"/>
+      <path d="M 8 252 Q 32 232 55 252 Q 79 232 102 252 Q 126 232 150 252 Q 174 232 198 252 Q 221 232 245 252 Q 268 232 292 252 L 292 292 L 8 292 Z" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="mar"/>
+      <g pointer-events="none">
+        <circle cx="75" cy="152" r="9" fill="#333"/>
+        <path d="M 38 182 Q 55 202 76 190" fill="none" stroke="#333" stroke-width="5" stroke-linecap="round"/>
+      </g>
     </svg>`
   },
-  // 6. Pez
-  { nombre: '🐟 Pez', svg: `
+  // 6. Torta
+  { nombre: '🎂 Torta', svg: `
     <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" id="colorear-svg">
-      <ellipse cx="145" cy="155" rx="95" ry="65" fill="white" stroke="#333" stroke-width="5" data-zona="cuerpo"/>
-      <polygon points="240,155 285,110 285,200" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="cola"/>
-      <circle cx="82" cy="140" r="14" fill="#333" data-zona="ojo"/>
-      <circle cx="78" cy="136" r="5" fill="white"/>
-      <path d="M 55 155 Q 70 170 85 155" fill="none" stroke="#333" stroke-width="4" stroke-linecap="round"/>
-      <path d="M 120 95 Q 145 75 170 95" fill="white" stroke="#333" stroke-width="5" stroke-linecap="round" data-zona="aleta-sup"/>
-      <path d="M 130 215 Q 145 230 160 215" fill="white" stroke="#333" stroke-width="5" stroke-linecap="round" data-zona="aleta-inf"/>
-      <path d="M 100 130 Q 145 120 185 130" fill="none" stroke="#ddd" stroke-width="3"/>
-      <path d="M 95 155 Q 145 145 190 155" fill="none" stroke="#ddd" stroke-width="3"/>
-      <path d="M 100 178 Q 145 168 185 178" fill="none" stroke="#ddd" stroke-width="3"/>
+      <rect x="102" y="62" width="16" height="50" rx="3" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="vela1"/>
+      <path d="M 110 22 Q 130 48 110 60 Q 90 48 110 22 Z" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="llama1"/>
+      <rect x="142" y="62" width="16" height="50" rx="3" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="vela2"/>
+      <path d="M 150 22 Q 170 48 150 60 Q 130 48 150 22 Z" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="llama2"/>
+      <rect x="182" y="62" width="16" height="50" rx="3" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="vela3"/>
+      <path d="M 190 22 Q 210 48 190 60 Q 170 48 190 22 Z" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="llama3"/>
+      <rect x="85" y="110" width="130" height="75" rx="8" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="piso-arriba"/>
+      <path d="M 85 118 Q 85 108 95 108 L 205 108 Q 215 108 215 118 L 215 130 Q 199 158 182 135 Q 166 158 150 135 Q 134 158 118 135 Q 101 158 85 130 Z" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="crema-arriba"/>
+      <rect x="45" y="183" width="210" height="85" rx="8" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="piso-abajo"/>
+      <path d="M 45 192 Q 45 182 55 182 L 245 182 Q 255 182 255 192 L 255 208 Q 238 236 213 212 Q 192 236 171 212 Q 150 236 129 212 Q 108 236 87 212 Q 62 236 45 208 Z" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="crema-abajo"/>
+      <rect x="25" y="266" width="250" height="22" rx="11" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="plato"/>
+    </svg>`
+  },
+  // 7. Dinosaurio
+  { nombre: '🦕 Dinosaurio', svg: `
+    <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" id="colorear-svg">
+      <path d="M 85 160 Q 45 180 10 235 Q 60 255 120 230 Z" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="cola"/>
+      <path d="M 66 172 L 62 112 L 112 148 Z" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="pua1"/>
+      <path d="M 102 152 L 120 92 L 152 145 Z" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="pua2"/>
+      <rect x="80" y="215" width="42" height="70" rx="14" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="pata-izq"/>
+      <rect x="160" y="215" width="42" height="70" rx="14" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="pata-der"/>
+      <path d="M 150 165 Q 192 140 186 75 L 234 75 Q 242 165 210 205 Z" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="cuello"/>
+      <ellipse cx="140" cy="190" rx="80" ry="55" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="cuerpo"/>
+      <ellipse cx="228" cy="65" rx="54" ry="38" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="cabeza"/>
+      <circle cx="98" cy="185" r="18" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="mancha1"/>
+      <circle cx="142" cy="170" r="18" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="mancha2"/>
+      <circle cx="168" cy="208" r="18" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="mancha3"/>
+      <circle cx="212" cy="78" r="11" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="cachete"/>
+      <g pointer-events="none">
+        <circle cx="228" cy="55" r="8" fill="#333"/>
+        <circle cx="268" cy="58" r="3" fill="#333"/>
+        <path d="M 236 78 Q 254 90 270 76" fill="none" stroke="#333" stroke-width="5" stroke-linecap="round"/>
+      </g>
+    </svg>`
+  },
+  // 8. Conejita
+  { nombre: '🐰 Conejita', svg: `
+    <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" id="colorear-svg">
+      <ellipse cx="112" cy="70" rx="24" ry="58" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="oreja-izq"/>
+      <ellipse cx="188" cy="70" rx="24" ry="58" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="oreja-der"/>
+      <ellipse cx="112" cy="75" rx="11" ry="36" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="oreja-int-izq"/>
+      <ellipse cx="188" cy="75" rx="11" ry="36" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="oreja-int-der"/>
+      <ellipse cx="150" cy="245" rx="58" ry="46" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="cuerpo"/>
+      <ellipse cx="150" cy="252" rx="30" ry="30" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="panza"/>
+      <ellipse cx="105" cy="280" rx="28" ry="14" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="pata-izq"/>
+      <ellipse cx="195" cy="280" rx="28" ry="14" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="pata-der"/>
+      <circle cx="150" cy="155" r="62" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="cabeza"/>
+      <circle cx="110" cy="172" r="13" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="cachete-izq"/>
+      <circle cx="190" cy="172" r="13" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="cachete-der"/>
+      <ellipse cx="150" cy="162" rx="11" ry="8" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="nariz"/>
+      <g pointer-events="none">
+        <circle cx="127" cy="143" r="8" fill="#333"/>
+        <circle cx="173" cy="143" r="8" fill="#333"/>
+        <path d="M 150 170 L 150 180 M 134 182 Q 142 192 150 180 Q 158 192 166 182" fill="none" stroke="#333" stroke-width="5" stroke-linecap="round"/>
+      </g>
+    </svg>`
+  },
+  // 9. Unicornio
+  { nombre: '🦄 Unicornio', svg: `
+    <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" id="colorear-svg">
+      <circle cx="82" cy="125" r="30" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="crin1"/>
+      <circle cx="68" cy="175" r="30" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="crin2"/>
+      <circle cx="80" cy="225" r="30" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="crin3"/>
+      <circle cx="218" cy="125" r="30" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="crin4"/>
+      <circle cx="232" cy="175" r="30" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="crin5"/>
+      <circle cx="220" cy="225" r="30" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="crin6"/>
+      <path d="M 98 125 L 92 68 L 135 100 Z" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="oreja-izq"/>
+      <path d="M 202 125 L 208 68 L 165 100 Z" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="oreja-der"/>
+      <ellipse cx="150" cy="180" rx="66" ry="85" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="cabeza"/>
+      <path d="M 150 12 L 128 108 Q 150 118 172 108 Z" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="cuerno"/>
+      <ellipse cx="150" cy="232" rx="54" ry="38" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="hocico"/>
+      <circle cx="103" cy="190" r="12" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="cachete-izq"/>
+      <circle cx="197" cy="190" r="12" fill="white" stroke="#333" stroke-width="5" stroke-linejoin="round" data-zona="cachete-der"/>
+      <g pointer-events="none">
+        <path d="M 142 48 L 160 56 M 136 74 L 166 84" fill="none" stroke="#333" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="120" cy="160" r="9" fill="#333"/>
+        <circle cx="180" cy="160" r="9" fill="#333"/>
+        <circle cx="132" cy="225" r="5" fill="#333"/>
+        <circle cx="168" cy="225" r="5" fill="#333"/>
+        <path d="M 132 244 Q 150 260 168 244" fill="none" stroke="#333" stroke-width="5" stroke-linecap="round"/>
+      </g>
+    </svg>`
+  },
+  // 10. Reina del hielo
+  { nombre: '❄️ Reina del hielo', svg: `
+    <svg viewBox="0 0 300 412" xmlns="http://www.w3.org/2000/svg" id="colorear-svg">
+      <path d="M 118 168 Q 40 250 18 388 Q 150 412 282 388 Q 260 250 182 168 Z" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="capa"/>
+      <path d="M 150 44 C 98 42 86 90 94 130 Q 102 160 135 158 L 165 158 Q 198 160 206 130 C 214 90 202 42 150 44 Z" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="pelo"/>
+      <rect x="140" y="138" width="20" height="34" rx="4" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="cara"/>
+      <path d="M 130 226 Q 104 300 96 394 Q 150 406 204 394 Q 196 300 170 226 Z" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="vestido"/>
+      <path d="M 100 362 Q 150 376 200 362 L 204 394 Q 150 406 96 394 Z" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="vestido-borde"/>
+      <path d="M 122 170 L 178 170 L 170 226 L 150 240 L 130 226 Z" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="corpino"/>
+      <rect x="43" y="120" width="11" height="240" rx="5" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="baston"/>
+      <path d="M 48 66 L 57 85 L 78 88 L 63 103 L 67 124 L 48 114 L 29 124 L 33 103 L 18 88 L 39 85 Z" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="baston-estrella"/>
+      <circle cx="49" cy="226" r="12" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="mano-izq"/>
+      <circle cx="230" cy="262" r="12" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="mano-der"/>
+      <path d="M 124 176 Q 88 196 54 212 L 60 240 Q 104 226 128 206 Z" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="manga-izq"/>
+      <path d="M 176 176 Q 212 205 242 250 L 220 262 Q 188 236 172 206 Z" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="manga-der"/>
+      <circle cx="78" cy="345" r="18" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="copo1"/>
+      <circle cx="224" cy="345" r="18" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="copo2"/>
+      <circle cx="150" cy="312" r="25" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="copo3"/>
+      <circle cx="252" cy="60" r="27" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="copo4"/>
+      <circle cx="252" cy="150" r="21" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="copo5"/>
+      <circle cx="112" cy="176" r="14" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="cuello"/>
+      <circle cx="188" cy="176" r="14" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="cuello"/>
+      <circle cx="130" cy="186" r="14" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="cuello"/>
+      <circle cx="170" cy="186" r="14" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="cuello"/>
+      <circle cx="150" cy="190" r="14" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="cuello"/>
+      <ellipse cx="150" cy="104" rx="47" ry="44" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="cara"/>
+      <circle cx="117" cy="128" r="8" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="cachete-izq"/>
+      <circle cx="183" cy="128" r="8" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="cachete-der"/>
+      <ellipse cx="204" cy="122" rx="15" ry="13" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="trenza"/>
+      <ellipse cx="208" cy="143" rx="15" ry="13" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="trenza"/>
+      <ellipse cx="206" cy="164" rx="15" ry="13" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="trenza"/>
+      <ellipse cx="200" cy="185" rx="15" ry="13" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="trenza"/>
+      <ellipse cx="193" cy="206" rx="15" ry="13" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="trenza"/>
+      <path d="M 186 218 L 200 220 Q 206 240 190 254 Q 176 238 186 218 Z" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="trenza-punta"/>
+      <path d="M 101 102 C 96 70 120 52 150 54 C 190 52 206 78 200 106 C 184 102 162 88 152 72 C 142 88 124 100 101 102 Z" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="pelo"/>
+      <path d="M 112 66 L 118 34 L 134 46 L 150 8 L 166 46 L 182 34 L 188 66 Q 150 50 112 66 Z" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="corona"/>
+      <g pointer-events="none">
+        <ellipse cx="131" cy="112" rx="8" ry="11" fill="#333"/>
+        <circle cx="133" cy="107" r="3.5" fill="white"/>
+        <circle cx="129" cy="116" r="1.8" fill="white"/>
+        <path d="M 124 107 L 118 104" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round"/>
+        <ellipse cx="169" cy="112" rx="8" ry="11" fill="#333"/>
+        <circle cx="171" cy="107" r="3.5" fill="white"/>
+        <circle cx="167" cy="116" r="1.8" fill="white"/>
+        <path d="M 176 107 L 182 104" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round"/>
+        <path d="M 148 124 Q 150 126 152 124" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round"/>
+        <path d="M 140 131 Q 150 141 160 131" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round"/>
+        <path d="M 78 334 L 78 356 M 68 340 L 88 350 M 68 350 L 88 340" fill="none" stroke="#333" stroke-width="4" stroke-linecap="round"/>
+        <path d="M 224 334 L 224 356 M 214 340 L 234 350 M 214 350 L 234 340" fill="none" stroke="#333" stroke-width="4" stroke-linecap="round"/>
+        <path d="M 150 296 L 150 328 M 136 304 L 164 320 M 136 320 L 164 304" fill="none" stroke="#333" stroke-width="4" stroke-linecap="round"/>
+        <path d="M 252 43 L 252 77 M 237 52 L 267 68 M 237 68 L 267 52" fill="none" stroke="#333" stroke-width="4" stroke-linecap="round"/>
+        <path d="M 252 137 L 252 163 M 241 144 L 263 156 M 241 156 L 263 144" fill="none" stroke="#333" stroke-width="4" stroke-linecap="round"/>
+      </g>
+    </svg>`
+  },
+  // 11. Princesa con corazones
+  { nombre: '👸 Princesa con corazones', svg: `
+    <svg viewBox="0 0 300 412" xmlns="http://www.w3.org/2000/svg" id="colorear-svg">
+      <rect x="238" y="150" width="40" height="85" rx="2" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="castillo"/>
+      <path d="M 232 152 L 258 105 L 284 152 Z" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="castillo-techo"/>
+      <path d="M 40 36 L 47 50 L 63 53 L 51 64 L 54 79 L 40 72 L 26 79 L 29 64 L 17 53 L 33 50 Z" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="estrella1"/>
+      <path d="M 255 31 L 262 45 L 278 48 L 266 59 L 269 74 L 255 67 L 241 74 L 244 59 L 232 48 L 248 45 Z" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="estrella2"/>
+      <path d="M 38 145 L 44 157 L 57 159 L 48 168 L 50 181 L 38 175 L 26 181 L 28 168 L 19 159 L 32 157 Z" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="estrella3"/>
+      <path d="M 150 42 C 90 40 82 90 88 125 C 70 145 92 160 78 180 C 66 205 95 222 118 205 L 182 205 C 205 222 234 205 222 180 C 208 160 230 145 212 125 C 218 90 210 40 150 42 Z" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="pelo"/>
+      <rect x="140" y="138" width="20" height="34" rx="4" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="cara"/>
+      <path d="M 134 218 Q 60 250 38 352 Q 75 366 106 368 Q 112 290 142 218 Z" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="vestido-izq"/>
+      <path d="M 166 218 Q 240 250 262 352 Q 225 366 194 368 Q 188 290 158 218 Z" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="vestido-der"/>
+      <path d="M 138 216 L 162 216 Q 192 290 200 368 Q 150 376 100 368 Q 108 290 138 216 Z" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="vestido-centro"/>
+      <path d="M 36 345 Q 150 382 264 345 L 280 374 Q 262 394 241 382 Q 220 402 196 389 Q 174 406 150 392 Q 126 406 104 389 Q 80 402 59 382 Q 38 394 20 374 Z" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="volado"/>
+      <path d="M 79 337 C 49 318 65 300 79 314 C 93 300 109 318 79 337 Z" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="corazon-izq"/>
+      <path d="M 221 337 C 191 318 207 300 221 314 C 235 300 251 318 221 337 Z" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="corazon-der"/>
+      <path d="M 150 315 C 120 296 136 278 150 292 C 164 278 180 296 150 315 Z" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="corazon-centro"/>
+      <path d="M 92 190 Q 74 220 64 246 Q 62 262 76 260 Q 98 232 112 198 Z" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="brazo-izq"/>
+      <path d="M 208 190 Q 226 220 236 246 Q 238 262 224 260 Q 202 232 188 198 Z" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="brazo-der"/>
+      <path d="M 120 166 Q 136 178 150 168 Q 164 178 180 166 L 170 220 L 130 220 Z" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="corpino"/>
+      <ellipse cx="104" cy="181" rx="23" ry="19" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="manga-izq"/>
+      <ellipse cx="196" cy="181" rx="23" ry="19" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="manga-der"/>
+      <path d="M 150 222 Q 112 194 104 212 Q 100 246 150 226 Z" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="mono-izq"/>
+      <path d="M 150 222 Q 188 194 196 212 Q 200 246 150 226 Z" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="mono-der"/>
+      <circle cx="150" cy="224" r="10" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="mono-centro"/>
+      <ellipse cx="150" cy="104" rx="47" ry="44" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="cara"/>
+      <circle cx="117" cy="128" r="8" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="cachete-izq"/>
+      <circle cx="183" cy="128" r="8" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="cachete-der"/>
+      <path d="M 150 60 C 112 58 98 78 101 104 C 122 100 142 86 150 72 C 158 86 178 100 199 104 C 202 78 188 58 150 60 Z" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="pelo"/>
+      <path d="M 112 62 L 106 22 L 130 42 L 150 10 L 170 42 L 194 22 L 188 62 Q 150 48 112 62 Z" fill="white" stroke="#333" stroke-width="4" stroke-linejoin="round" data-zona="corona"/>
+      <g pointer-events="none">
+        <ellipse cx="131" cy="112" rx="8" ry="11" fill="#333"/>
+        <circle cx="133" cy="107" r="3.5" fill="white"/>
+        <circle cx="129" cy="116" r="1.8" fill="white"/>
+        <path d="M 124 107 L 118 104" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round"/>
+        <ellipse cx="169" cy="112" rx="8" ry="11" fill="#333"/>
+        <circle cx="171" cy="107" r="3.5" fill="white"/>
+        <circle cx="167" cy="116" r="1.8" fill="white"/>
+        <path d="M 176 107 L 182 104" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round"/>
+        <path d="M 148 124 Q 150 126 152 124" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round"/>
+        <path d="M 140 131 Q 150 141 160 131" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="150" cy="40" r="5" fill="#333"/>
+        <path d="M 250 235 L 250 215 Q 258 203 266 215 L 266 235" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round"/>
+        <path d="M 98 150 Q 92 170 100 160 M 202 150 Q 208 170 200 160" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round"/>
+      </g>
+    </svg>`
+  },
+  // 12. Perrito
+  { nombre: '🐶 Perrito', svg: `
+    <svg viewBox="0 0 420 560" xmlns="http://www.w3.org/2000/svg" id="colorear-svg">
+      <rect x="0" y="0" width="420" height="300" rx="0" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="cielo"/>
+      <path d="M 0 215 Q 110 165 230 215 Q 330 180 420 210 L 420 300 L 0 300 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="monte"/>
+      <path d="M 0 248 Q 200 226 420 248 L 420 560 L 0 560 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="pasto"/>
+      <circle cx="38" cy="40" r="25" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="sol"/>
+      <path d="M 98 80 Q 82 60 106 54 Q 112 32 134 42 Q 154 30 162 52 Q 186 56 172 80 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="nube1"/>
+      <path d="M 200 112 Q 184 92 208 86 Q 214 64 236 74 Q 256 62 264 84 Q 288 88 274 112 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="nube2"/>
+      <path d="M 362 120 L 396 120 L 408 290 L 352 290 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="tronco"/>
+      <path d="M 300 120 Q 272 92 304 66 Q 302 26 344 30 Q 374 4 420 26 L 420 142 Q 396 160 375 142 Q 346 162 328 138 Q 306 142 300 120 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="copa"/>
+      <circle cx="330" cy="72" r="10" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="manzanas"/>
+      <circle cx="374" cy="56" r="10" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="manzanas"/>
+      <circle cx="352" cy="112" r="10" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="manzanas"/>
+      <circle cx="396" cy="104" r="10" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="manzanas"/>
+      <rect x="26" y="150" width="9" height="66" rx="1" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="banco-patas"/>
+      <rect x="106" y="150" width="9" height="66" rx="1" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="banco-patas"/>
+      <rect x="14" y="156" width="112" height="15" rx="3" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="banco"/>
+      <rect x="14" y="177" width="112" height="15" rx="3" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="banco"/>
+      <rect x="18" y="214" width="10" height="42" rx="1" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="banco-patas"/>
+      <rect x="112" y="214" width="10" height="42" rx="1" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="banco-patas"/>
+      <rect x="6" y="204" width="128" height="14" rx="3" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="banco"/>
+      <path d="M 308 308 C 328 292 338 264 328 240 C 354 246 362 294 326 326 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="perro"/>
+      <path d="M 285 350 C 310 362 338 368 352 392 C 358 405 344 413 334 407 C 312 394 285 390 270 372 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="perro"/>
+      <path d="M 185 350 C 160 365 140 370 118 370 C 102 371 102 391 116 392 C 145 396 180 388 202 372 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="perro"/>
+      <path d="M 165 320 C 170 285 290 275 315 305 C 336 330 322 364 290 368 C 240 376 190 376 170 360 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="perro"/>
+      <ellipse cx="262" cy="318" rx="26" ry="18" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="mancha"/>
+      <path d="M 262 345 C 292 345 308 372 300 394 L 317 406 C 323 419 309 425 298 420 L 276 412 C 268 395 256 380 252 366 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="perro"/>
+      <path d="M 205 350 C 195 378 175 400 155 410 C 143 417 149 432 163 430 C 195 424 225 396 236 364 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="perro"/>
+      <path d="M 158 306 Q 190 322 206 292 L 215 304 Q 196 336 164 324 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="collar"/>
+      <circle cx="186" cy="328" r="9" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="medalla"/>
+      <ellipse cx="150" cy="262" rx="57" ry="50" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="perro"/>
+      <ellipse cx="174" cy="250" rx="20" ry="24" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="mancha"/>
+      <path d="M 128 296 Q 140 326 154 298 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="lengua"/>
+      <ellipse cx="138" cy="284" rx="29" ry="20" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="hocico"/>
+      <path d="M 110 226 C 78 218 64 260 78 292 C 94 300 108 278 110 254 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="mancha"/>
+      <path d="M 188 222 C 222 212 242 250 231 288 C 214 296 198 276 192 252 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="mancha"/>
+      <circle cx="62" cy="450" r="44" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="pelota"/>
+      <path d="M 44 410 Q 78 450 50 492 L 72 493 Q 104 450 66 406 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="pelota-franja"/>
+      <path d="M 169 478 L 175 478 L 175 542 L 169 542 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="tallo1"/>
+      <path d="M 169 534 Q 138 530 136 504 Q 164 508 169 534 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="tallo1"/>
+      <path d="M 175 534 Q 206 530 208 504 Q 180 508 175 534 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="tallo1"/>
+      <circle cx="172" cy="458" r="13" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="flor1"/>
+      <circle cx="191" cy="472" r="13" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="flor1"/>
+      <circle cx="184" cy="494" r="13" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="flor1"/>
+      <circle cx="160" cy="494" r="13" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="flor1"/>
+      <circle cx="153" cy="472" r="13" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="flor1"/>
+      <circle cx="172" cy="478" r="11" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="flor-centro1"/>
+      <path d="M 275 482 L 281 482 L 281 546 L 275 546 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="tallo2"/>
+      <path d="M 275 538 Q 244 534 242 508 Q 270 512 275 538 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="tallo2"/>
+      <path d="M 281 538 Q 312 534 314 508 Q 286 512 281 538 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="tallo2"/>
+      <circle cx="278" cy="462" r="13" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="flor2"/>
+      <circle cx="297" cy="476" r="13" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="flor2"/>
+      <circle cx="290" cy="498" r="13" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="flor2"/>
+      <circle cx="266" cy="498" r="13" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="flor2"/>
+      <circle cx="259" cy="476" r="13" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="flor2"/>
+      <circle cx="278" cy="482" r="11" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="flor-centro2"/>
+      <path d="M 373 456 L 379 456 L 379 520 L 373 520 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="tallo3"/>
+      <path d="M 373 512 Q 342 508 340 482 Q 368 486 373 512 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="tallo3"/>
+      <path d="M 379 512 Q 410 508 412 482 Q 384 486 379 512 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="tallo3"/>
+      <circle cx="376" cy="436" r="13" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="flor3"/>
+      <circle cx="395" cy="450" r="13" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="flor3"/>
+      <circle cx="388" cy="472" r="13" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="flor3"/>
+      <circle cx="364" cy="472" r="13" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="flor3"/>
+      <circle cx="357" cy="450" r="13" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="flor3"/>
+      <circle cx="376" cy="456" r="11" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="flor-centro3"/>
+      <path d="M 264 186 C 244 144 218 154 228 178 C 234 194 252 194 264 186 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="mariposa-alas"/>
+      <path d="M 264 186 C 272 140 304 142 302 168 C 300 188 280 192 264 186 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="mariposa-alas"/>
+      <path d="M 264 186 C 242 190 234 206 244 212 C 256 216 264 202 264 186 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="mariposa-alitas"/>
+      <path d="M 264 186 C 286 190 296 204 286 212 C 274 218 266 204 264 186 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="mariposa-alitas"/>
+      <g pointer-events="none">
+        <ellipse cx="128" cy="250" rx="8" ry="11" fill="#333"/><circle cx="126" cy="246" r="3.2" fill="white"/><circle cx="130" cy="254" r="1.6" fill="white"/>
+        <ellipse cx="170" cy="250" rx="8" ry="11" fill="#333"/><circle cx="168" cy="246" r="3.2" fill="white"/><circle cx="172" cy="254" r="1.6" fill="white"/>
+        <path d="M 116 232 Q 124 226 132 231 M 166 230 Q 174 225 181 232" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <ellipse cx="132" cy="276" rx="10" ry="7" fill="#333"/>
+        <path d="M 132 283 L 133 292 M 114 291 Q 124 302 133 292 Q 146 304 158 290" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 264 178 L 264 204" fill="none" stroke="#333" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 264 178 Q 260 166 254 164 M 264 178 Q 268 166 272 162" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 366 250 Q 374 270 364 286 M 380 246 Q 390 268 380 288" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 118 376 L 118 386 M 126 377 L 126 387 M 156 414 L 161 424 M 163 410 L 169 420 M 304 408 L 302 416 M 341 396 L 337 402" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 30 300 L 24 286 M 34 300 L 34 282 M 38 300 L 44 286" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 230 440 L 224 426 M 234 440 L 234 422 M 238 440 L 244 426" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 330 440 L 324 426 M 334 440 L 334 422 M 338 440 L 344 426" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 120 530 L 114 516 M 124 530 L 124 512 M 128 530 L 134 516" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 222 540 L 216 526 M 226 540 L 226 522 M 230 540 L 236 526" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 60 530 L 54 516 M 64 530 L 64 512 M 68 530 L 74 516" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 330 546 L 324 532 M 334 546 L 334 528 M 338 546 L 344 532" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </svg>`
+  },
+  // 13. Princesa
+  { nombre: '👸 Princesa', svg: `
+    <svg viewBox="0 0 400 578" xmlns="http://www.w3.org/2000/svg" id="colorear-svg">
+      <path d="M 12 262 Q 2 240 24 236 Q 34 218 54 230 Q 74 218 84 236 Q 106 240 96 262 Q 54 274 12 262 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="nube"/>
+      <rect x="14" y="186" width="24" height="50" rx="2" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="castillo"/>
+      <rect x="70" y="186" width="24" height="50" rx="2" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="castillo"/>
+      <rect x="36" y="150" width="36" height="88" rx="2" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="castillo"/>
+      <path d="M 10 188 L 26 156 L 42 188 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="techo-izq"/>
+      <path d="M 66 188 L 82 156 L 98 188 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="techo-der"/>
+      <path d="M 30 152 L 54 104 L 78 152 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="techo-centro"/>
+      <path d="M 54 104 L 54 84 L 74 92 L 54 99 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="bandera"/>
+      <path d="M 42 22 L 48 34 L 61 36 L 52 45 L 54 58 L 42 52 L 30 58 L 32 45 L 23 36 L 36 34 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="estrella1"/>
+      <path d="M 112 31 L 117 41 L 128 43 L 120 51 L 122 62 L 112 56 L 102 62 L 104 51 L 96 43 L 107 41 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="estrella2"/>
+      <path d="M 296 27 L 302 38 L 314 40 L 305 49 L 307 61 L 296 56 L 285 61 L 287 49 L 278 40 L 290 38 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="estrella3"/>
+      <path d="M 362 63 L 368 74 L 380 76 L 371 85 L 373 97 L 362 92 L 351 97 L 353 85 L 344 76 L 356 74 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="estrella4"/>
+      <path d="M 200 62 C 130 55 120 118 132 158 C 138 190 104 204 114 240 C 121 266 98 282 112 312 C 130 326 152 300 158 270 L 242 270 C 248 300 270 326 288 312 C 302 282 279 266 286 240 C 296 204 262 190 268 158 C 280 118 270 55 200 62 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="pelo"/>
+      <ellipse cx="168" cy="560" rx="24" ry="14" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="zapatos"/>
+      <ellipse cx="232" cy="560" rx="24" ry="14" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="zapatos"/>
+      <path d="M 176 306 C 110 340 70 430 46 506 Q 120 532 200 532 L 200 312 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="pollera-izq"/>
+      <path d="M 224 306 C 290 340 330 430 354 506 Q 280 532 200 532 L 200 312 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="pollera-der"/>
+      <path d="M 178 306 C 164 380 146 450 134 520 Q 200 532 266 520 C 254 450 236 380 222 306 L 200 318 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="pollera-centro"/>
+      <path d="M 48 498 Q 200 540 352 498 L 368 532 Q 350 550 330 538 Q 312 556 290 544 Q 270 560 246 547 Q 224 562 200 549 Q 176 562 154 547 Q 130 560 110 544 Q 88 556 70 538 Q 50 550 32 532 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="volado"/>
+      <path d="M 176 306 C 120 325 85 380 66 440 Q 90 452 104 436 Q 122 446 136 426 Q 152 430 160 408 C 168 380 174 340 188 312 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="sobrefalda-izq"/>
+      <path d="M 224 306 C 280 325 315 380 334 440 Q 310 452 296 436 Q 278 446 264 426 Q 248 430 240 408 C 232 380 226 340 212 312 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="sobrefalda-der"/>
+      <path d="M 66 440 Q 90 452 104 436 Q 122 446 136 426 Q 152 430 160 408 L 170 420 Q 164 448 144 446 Q 131 467 109 457 Q 90 475 55 461 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="puntilla-izq"/>
+      <path d="M 334 440 Q 310 452 296 436 Q 278 446 264 426 Q 248 430 240 408 L 230 420 Q 236 448 256 446 Q 269 467 291 457 Q 310 475 345 461 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="puntilla-der"/>
+      <path d="M 200 427.75 C 168.5 407.8 185.3 388.9 200 403.6 C 214.7 388.9 231.5 407.8 200 427.75 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="corazon1"/>
+      <path d="M 200 480.75 C 162.5 457 182.5 434.5 200 452 C 217.5 434.5 237.5 457 200 480.75 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="corazon2"/>
+      <path d="M 100 470 L 104 478 L 113 480 L 107 486 L 108 495 L 100 491 L 92 495 L 93 486 L 87 480 L 96 478 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="estrella-falda-izq"/>
+      <path d="M 300 470 L 304 478 L 313 480 L 307 486 L 308 495 L 300 491 L 292 495 L 293 486 L 287 480 L 296 478 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="estrella-falda-der"/>
+      <path d="M 122 276 C 112 306 104 328 95 346 C 86 354 86 366 92 374 C 98 380 106 376 110 364 C 124 340 138 310 148 280 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="piel"/>
+      <path d="M 252 280 C 262 312 286 332 306 318 C 322 300 332 274 336 254 C 346 246 348 230 342 220 C 338 213 331 213 328 219 C 322 216 316 222 317 230 C 312 234 314 246 319 252 C 312 268 306 284 297 292 C 289 296 281 288 277 276 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="piel"/>
+      <path d="M 189 176 L 189 206 Q 165 211 148 222 L 158 254 L 242 254 L 252 222 Q 235 211 211 206 L 211 176 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="piel"/>
+      <path d="M 158 242 Q 180 231 200 247 Q 220 231 242 242 Q 240 276 226 308 L 200 320 L 174 308 Q 160 276 158 242 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="corset"/>
+      <path d="M 182 237 Q 192 239 200 247 Q 208 239 218 237 L 209 314 L 200 320 L 191 314 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="corset-centro"/>
+      <path d="M 163 222 C 130 206 106 234 116 262 C 126 276 152 276 164 260 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="manga-izq"/>
+      <path d="M 237 222 C 270 206 294 234 284 262 C 274 276 248 276 236 260 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="manga-der"/>
+      <path d="M 115 260 Q 138 276 163 259 L 168 273 Q 159 284 150 277 Q 140 291 130 280 Q 118 286 108 273 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="puno-izq"/>
+      <path d="M 285 260 Q 262 276 237 259 L 232 273 Q 241 284 250 277 Q 260 291 270 280 Q 282 286 292 273 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="puno-der"/>
+      <path d="M 200 235 C 182 223.6 191.6 212.8 200 221.2 C 208.4 212.8 218 223.6 200 235 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="collar"/>
+      <path d="M 198 318 L 170 372 L 185 367 L 193 380 L 204 322 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="mono"/>
+      <path d="M 202 318 L 230 372 L 215 367 L 207 380 L 196 322 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="mono"/>
+      <path d="M 200 314 C 172 286 146 290 148 314 C 148 340 176 336 200 318 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="mono"/>
+      <path d="M 200 314 C 228 286 254 290 252 314 C 252 340 224 336 200 318 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="mono"/>
+      <circle cx="200" cy="316" r="10" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="mono-centro"/>
+      <path d="M 160 122 C 158 162 182 186 200 188 C 218 186 242 162 240 122 C 238 58 162 58 160 122 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="piel"/>
+      <circle cx="170" cy="157" r="6.5" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="cachetes"/>
+      <circle cx="230" cy="157" r="6.5" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="cachetes"/>
+      <path d="M 216 80 C 168 74 136 98 142 150 C 145 162 149 168 155 171 C 152 138 188 124 216 80 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="pelo"/>
+      <path d="M 216 80 C 248 82 266 108 259 150 C 257 162 252 168 246 171 C 248 142 230 116 216 80 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="pelo"/>
+      <path d="M 158 88 Q 200 56 242 88 L 248 68 Q 238 62 230 68 L 226 44 L 212 58 L 200 22 L 188 58 L 174 44 L 170 68 Q 162 62 152 68 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="corona"/>
+      <circle cx="200" cy="55" r="6.5" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="gema"/>
+      <path d="M 100 511 L 84 538 L 92 535 L 98 540 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="mono-falda-izq"/>
+      <path d="M 100 508 C 84 490 70 494 72 508 C 72 523 86 521 100 508 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="mono-falda-izq"/>
+      <path d="M 100 511 L 116 538 L 108 535 L 102 540 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="mono-falda-izq"/>
+      <path d="M 100 508 C 116 490 130 494 128 508 C 128 523 114 521 100 508 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="mono-falda-izq"/>
+      <circle cx="100" cy="508" r="6" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="mono-falda-izq"/>
+      <path d="M 200 523 L 184 550 L 192 547 L 198 552 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="mono-falda-centro"/>
+      <path d="M 200 520 C 184 502 170 506 172 520 C 172 535 186 533 200 520 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="mono-falda-centro"/>
+      <path d="M 200 523 L 216 550 L 208 547 L 202 552 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="mono-falda-centro"/>
+      <path d="M 200 520 C 216 502 230 506 228 520 C 228 535 214 533 200 520 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="mono-falda-centro"/>
+      <circle cx="200" cy="520" r="6" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="mono-falda-centro"/>
+      <path d="M 300 511 L 284 538 L 292 535 L 298 540 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="mono-falda-der"/>
+      <path d="M 300 508 C 284 490 270 494 272 508 C 272 523 286 521 300 508 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="mono-falda-der"/>
+      <path d="M 300 511 L 316 538 L 308 535 L 302 540 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="mono-falda-der"/>
+      <path d="M 300 508 C 316 490 330 494 328 508 C 328 523 314 521 300 508 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="mono-falda-der"/>
+      <circle cx="300" cy="508" r="6" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="mono-falda-der"/>
+      <path d="M 346 184 C 326 142 300 152 310 176 C 316 192 334 192 346 184 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="ala-arriba"/>
+      <path d="M 346 184 C 354 138 386 140 384 166 C 382 186 362 190 346 184 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="ala-arriba"/>
+      <path d="M 346 184 C 324 188 316 204 326 210 C 338 214 346 200 346 184 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="ala-abajo"/>
+      <path d="M 346 184 C 368 188 378 202 368 210 C 356 216 348 202 346 184 Z" fill="white" stroke="#333" stroke-width="3.5" stroke-linejoin="round" data-zona="ala-abajo"/>
+      <g pointer-events="none">
+        <ellipse cx="182" cy="138" rx="9" ry="11.5" fill="white" stroke="#333" stroke-width="2"/>
+        <ellipse cx="182" cy="139" rx="6.5" ry="9.5" fill="#333"/>
+        <circle cx="184" cy="134" r="3" fill="white"/>
+        <circle cx="180" cy="143" r="1.6" fill="white"/>
+        <path d="M 191 131 Q 182 122 172 133 L 167 129 M 172 137 L 167 135" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 188 118 Q 180 113 172 118" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <ellipse cx="218" cy="138" rx="9" ry="11.5" fill="white" stroke="#333" stroke-width="2"/>
+        <ellipse cx="218" cy="139" rx="6.5" ry="9.5" fill="#333"/>
+        <circle cx="220" cy="134" r="3" fill="white"/>
+        <circle cx="216" cy="143" r="1.6" fill="white"/>
+        <path d="M 209 131 Q 218 122 228 133 L 233 129 M 228 137 L 233 135" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 212 118 Q 220 113 228 118" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 197 153 Q 200 156 203 153" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 188 165 Q 200 177 212 165 M 197 175 Q 200 176 203 175" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 134 172 C 138 188 128 198 125 210 M 146 184 C 148 196 143 202 141 208 M 266 172 C 262 188 272 198 275 210 M 254 184 C 252 196 257 202 259 208" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 205 88 C 176 94 154 116 150 146 M 226 92 C 242 104 252 122 252 146" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 166 214 Q 200 232 234 214" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 190 260 L 210 270 M 210 260 L 190 270 M 191 276 L 209 286 M 209 276 L 191 286 M 193 292 L 207 301 M 207 292 L 193 301" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 132 230 C 126 240 126 252 130 262 M 146 226 C 142 240 142 254 145 264 M 268 230 C 274 240 274 252 270 262 M 254 226 C 258 240 258 254 255 264" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 164 322 C 138 350 118 392 108 428 M 172 330 C 158 356 146 388 138 416 M 236 322 C 262 350 282 392 292 428 M 228 330 C 242 356 254 388 262 416" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 170 400 C 162 440 156 480 152 508 M 60 508 L 54 530 M 82 520 L 78 534 M 140 524 L 136 540 M 166 528 L 164 542 M 230 400 C 238 440 244 480 248 508 M 340 508 L 346 530 M 318 520 L 322 534 M 260 524 L 264 540 M 234 528 L 236 542" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 194 316 Q 176 306 166 308 M 194 319 Q 180 322 170 322 M 206 316 Q 224 306 234 308 M 206 319 Q 220 322 230 322" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 49 238 L 49 218 Q 54 208 59 218 L 59 238 M 54 166 L 54 180 M 26 200 L 26 212 M 82 200 L 82 212" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 346 176 L 346 202" fill="none" stroke="#333" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 346 176 Q 342 164 336 162 M 346 176 Q 350 164 354 160" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 328 219 L 329 232 M 317 230 L 322 238" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 92 374 L 98 362 M 98 377 L 103 366" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </svg>`
+  },
+  // 14. Patinadora
+  { nombre: '⛸️ Patinadora', svg: `
+    <svg viewBox="0 0 420 594" xmlns="http://www.w3.org/2000/svg" id="colorear-svg">
+      <rect x="0" y="0" width="420" height="300" rx="0" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="cielo"/>
+      <path d="M 0 215 Q 70 165 150 205 Q 200 225 240 235 L 240 300 L 0 300 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="monte-izq"/>
+      <path d="M 180 235 Q 270 165 420 205 L 420 300 L 180 300 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="monte-der"/>
+      <path d="M 126 152 L 96 206 L 156 206 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="pino1-abajo"/>
+      <path d="M 126 122 L 103 170 L 149 170 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="pino1-arriba"/>
+      <path d="M 284 158 L 254 212 L 314 212 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="pino2-abajo"/>
+      <path d="M 284 128 L 261 176 L 307 176 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="pino2-arriba"/>
+      <path d="M 0 262 Q 110 240 210 262 Q 320 244 420 262 L 420 594 L 0 594 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="nieve"/>
+      <ellipse cx="212" cy="512" rx="204" ry="74" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="hielo"/>
+      <circle cx="28" cy="34" r="17" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="copo1"/>
+      <circle cx="82" cy="76" r="15" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="copo2"/>
+      <circle cx="128" cy="34" r="16" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="copo3"/>
+      <circle cx="292" cy="34" r="17" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="copo4"/>
+      <circle cx="394" cy="36" r="16" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="copo5"/>
+      <circle cx="296" cy="96" r="13" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="copo6"/>
+      <circle cx="398" cy="110" r="14" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="copo7"/>
+      <circle cx="24" cy="96" r="13" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="copo8"/>
+      <rect x="82" y="128" width="14" height="34" rx="1" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="chimenea"/>
+      <rect x="18" y="176" width="80" height="66" rx="2" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="cabana"/>
+      <path d="M 6 182 L 58 134 L 110 182 L 100 188 L 58 150 L 16 188 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="techo-nieve"/>
+      <path d="M 20 178 L 58 146 L 96 178 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="techo"/>
+      <rect x="48" y="204" width="20" height="38" rx="2" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="cabana-puerta"/>
+      <rect x="25" y="196" width="16" height="18" rx="2" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="ventana1"/>
+      <rect x="75" y="196" width="16" height="18" rx="2" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="ventana2"/>
+      <circle cx="58" cy="167" r="6" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="ventana3"/>
+      <path d="M 345 180 L 274 264 Q 292 278 310 268 Q 327 284 345 270 Q 363 284 380 268 Q 398 278 416 264 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="arbol4"/>
+      <path d="M 345 138 L 286 212 Q 301 226 316 216 Q 330 230 345 218 Q 360 230 374 216 Q 389 226 404 212 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="arbol3"/>
+      <path d="M 345 100 L 300 164 Q 312 176 323 166 Q 334 180 345 168 Q 356 180 367 166 Q 378 176 390 164 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="arbol2"/>
+      <path d="M 345 66 L 315 116 Q 325 127 335 118 Q 345 130 355 118 Q 365 127 375 116 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="arbol1"/>
+      <path d="M 345 39 L 351 50 L 363 52 L 354 61 L 356 73 L 345 68 L 334 73 L 336 61 L 327 52 L 339 50 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="arbol-estrella"/>
+      <circle cx="345" cy="104" r="7.5" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="bola1"/>
+      <circle cx="329" cy="151" r="7.5" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="bola2"/>
+      <circle cx="361" cy="152" r="7.5" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="bola3"/>
+      <circle cx="312" cy="199" r="7.5" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="bola4"/>
+      <circle cx="345" cy="198" r="7.5" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="bola5"/>
+      <circle cx="377" cy="200" r="7.5" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="bola6"/>
+      <circle cx="392" cy="250" r="7.5" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="bola7"/>
+      <rect x="322" y="301" width="40" height="27" rx="2" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="regalo1-caja"/>
+      <rect x="319" y="292" width="46" height="11" rx="2" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="regalo1-tapa"/>
+      <rect x="338.0" y="292" width="8" height="36" rx="0" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="regalo1-cinta"/>
+      <path d="M 342 292 C 334 276 320 278 324 289 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="regalo1-cinta"/>
+      <path d="M 342 292 C 350 276 364 278 360 289 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="regalo1-cinta"/>
+      <rect x="374" y="297" width="36" height="33" rx="2" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="regalo2-caja"/>
+      <rect x="371" y="288" width="42" height="11" rx="2" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="regalo2-tapa"/>
+      <rect x="388.0" y="288" width="8" height="42" rx="0" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="regalo2-cinta"/>
+      <path d="M 392 288 C 384 272 370 274 374 285 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="regalo2-cinta"/>
+      <path d="M 392 288 C 400 272 414 274 410 285 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="regalo2-cinta"/>
+      <rect x="12" y="311" width="42" height="31" rx="2" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="regalo3-caja"/>
+      <rect x="9" y="302" width="48" height="11" rx="2" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="regalo3-tapa"/>
+      <rect x="29.0" y="302" width="8" height="40" rx="0" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="regalo3-cinta"/>
+      <path d="M 33 302 C 25 286 11 288 15 299 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="regalo3-cinta"/>
+      <path d="M 33 302 C 41 286 55 288 51 299 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="regalo3-cinta"/>
+      <circle cx="72" cy="530" r="45" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="nieve-abajo"/>
+      <circle cx="72" cy="466" r="33" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="nieve-medio"/>
+      <circle cx="72" cy="414" r="27" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="nieve-cabeza"/>
+      <rect x="52" y="346" width="40" height="42" rx="4" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="galera"/>
+      <rect x="52" y="374" width="40" height="12" rx="0" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="galera-cinta"/>
+      <rect x="42" y="385" width="60" height="10" rx="5" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="galera-ala"/>
+      <path d="M 46 432 Q 72 450 98 432 L 102 446 Q 72 464 42 446 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="mun-bufanda"/>
+      <path d="M 82 450 L 98 446 L 106 484 L 88 488 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="mun-bufanda"/>
+      <path d="M 72 412 L 100 420 L 72 424 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="zanahoria"/>
+      <circle cx="72" cy="476" r="5" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="boton1"/>
+      <circle cx="72" cy="510" r="6" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="boton2"/>
+      <circle cx="72" cy="534" r="6" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="boton3"/>
+      <path d="M 14 442 Q 6 428 16 422 Q 28 418 30 432 Q 38 430 36 438 L 26 448 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="mun-guante"/>
+      <path d="M 370 556 Q 410 556 404 512 Q 392 518 370 526 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="perro-cola"/>
+      <path d="M 312 500 Q 298 556 312 574 L 368 574 Q 384 556 368 500 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="perro-cuerpo"/>
+      <path d="M 326 512 Q 318 546 332 556 L 348 556 Q 362 546 354 512 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="perro-pecho"/>
+      <ellipse cx="322" cy="575" rx="17" ry="9" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="perro-pata1"/>
+      <ellipse cx="358" cy="575" rx="17" ry="9" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="perro-pata2"/>
+      <path d="M 312 492 Q 340 512 368 492 L 372 508 Q 340 528 308 508 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="perro-bufanda"/>
+      <path d="M 318 512 L 334 517 L 328 548 L 311 542 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="perro-bufanda"/>
+      <ellipse cx="340" cy="470" rx="35" ry="30" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="perro-cabeza"/>
+      <circle cx="355" cy="464" r="12" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="perro-mancha"/>
+      <ellipse cx="340" cy="483" rx="16" ry="12" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="perro-hocico"/>
+      <path d="M 318 446 Q 288 442 290 482 Q 298 500 312 476 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="perro-oreja-izq"/>
+      <path d="M 362 446 Q 392 442 390 482 Q 382 500 368 476 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="perro-oreja-der"/>
+      <path d="M 214 372 L 248 368 Q 268 392 302 394 L 300 420 Q 244 424 214 372 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="medias"/>
+      <path d="M 178 372 L 210 372 L 206 454 L 181 454 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="medias"/>
+      <path d="M 308 394 L 336 396 Q 342 370 358 368 Q 368 374 366 424 L 308 424 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="patin2"/>
+      <rect x="365" y="364" width="7" height="62" rx="2" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="suela2"/>
+      <path d="M 382 356 Q 390 354 390 364 L 390 430 L 383 430 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="cuchilla2"/>
+      <ellipse cx="304" cy="408" rx="10" ry="20" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="patin2-piel"/>
+      <path d="M 179 458 L 209 458 L 211 514 L 156 514 Q 152 498 170 492 Q 179 488 179 458 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="patin1"/>
+      <rect x="152" y="512" width="62" height="7" rx="2" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="suela1"/>
+      <path d="M 144 529 Q 144 537 154 537 L 220 537 L 220 530 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="cuchilla1"/>
+      <ellipse cx="194" cy="456" rx="21" ry="10" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="patin1-piel"/>
+      <path d="M 142 352 Q 205 378 268 352 L 280 380 Q 268 392 254 383 Q 242 398 228 389 Q 216 402 205 391 Q 194 402 182 389 Q 168 398 156 383 Q 142 392 130 380 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="enagua"/>
+      <path d="M 205 270 L 172 270 Q 148 306 138 340 Q 170 354 205 354 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="saco"/>
+      <path d="M 205 270 L 238 270 Q 262 306 272 340 Q 240 354 205 354 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="saco"/>
+      <path d="M 136 330 Q 146 324 154 334 Q 164 330 172 340 Q 184 334 192 344 Q 205 338 218 344 Q 226 334 238 340 Q 246 330 256 334 Q 264 324 274 330 Q 288 344 276 354 Q 264 362 254 356 Q 242 370 230 361 Q 218 374 205 364 Q 192 374 180 361 Q 168 370 156 356 Q 146 362 134 354 Q 122 344 136 330 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="saco-piel"/>
+      <path d="M 172 200 Q 130 214 86 244 L 98 272 Q 140 256 176 244 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="saco"/>
+      <path d="M 238 200 Q 280 214 324 244 L 312 272 Q 270 256 234 244 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="saco"/>
+      <path d="M 78 250 Q 50 240 40 258 Q 34 276 54 282 Q 58 294 70 290 Q 78 284 86 272 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="guante-izq"/>
+      <path d="M 332 250 Q 360 240 370 258 Q 376 276 356 282 Q 352 294 340 290 Q 332 284 324 272 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="guante-der"/>
+      <path d="M 86 238 Q 74 240 78 252 Q 74 262 84 268 Q 86 282 98 278 Q 110 274 104 262 Q 106 250 98 248 Q 96 236 86 238 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="puno-izq"/>
+      <path d="M 324 238 Q 336 240 332 252 Q 336 262 326 268 Q 324 282 312 278 Q 300 274 306 262 Q 304 250 312 248 Q 314 236 324 238 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="puno-der"/>
+      <path d="M 205 196 L 168 200 L 174 268 L 205 268 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="saco"/>
+      <path d="M 205 196 L 242 200 L 236 268 L 205 268 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="saco"/>
+      <rect x="170" y="262" width="70" height="13" rx="3" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="cinturon"/>
+      <rect x="195" y="259" width="20" height="19" rx="4" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="hebilla"/>
+      <path d="M 152 300 L 178 304 L 176 324 L 148 319 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="bolsillo-izq"/>
+      <path d="M 258 300 L 232 304 L 234 324 L 262 319 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="bolsillo-der"/>
+      <circle cx="205" cy="226" r="5" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="saco-boton"/>
+      <circle cx="205" cy="245" r="5" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="saco-boton"/>
+      <path d="M 205 46 C 148 44 146 100 152 148 Q 160 184 205 184 Q 250 184 258 148 C 264 100 262 44 205 46 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="pelo"/>
+      <path d="M 168 172 Q 205 196 242 172 Q 254 188 242 204 Q 205 222 168 204 Q 156 188 168 172 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="bufanda"/>
+      <path d="M 216 210 L 238 204 L 250 246 L 226 252 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="bufanda-punta"/>
+      <ellipse cx="150" cy="166" rx="14" ry="12" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="pelo"/>
+      <ellipse cx="141" cy="184" rx="14" ry="12" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="pelo"/>
+      <ellipse cx="130" cy="200" rx="14" ry="12" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="pelo"/>
+      <ellipse cx="118" cy="215" rx="14" ry="12" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="pelo"/>
+      <ellipse cx="260" cy="166" rx="14" ry="12" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="pelo"/>
+      <ellipse cx="269" cy="184" rx="14" ry="12" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="pelo"/>
+      <ellipse cx="280" cy="200" rx="14" ry="12" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="pelo"/>
+      <ellipse cx="292" cy="215" rx="14" ry="12" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="pelo"/>
+      <path d="M 112 222 Q 90 222 86 244 Q 104 252 118 232 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="pelo"/>
+      <path d="M 298 222 Q 320 222 324 244 Q 306 252 292 232 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="pelo"/>
+      <circle cx="112" cy="223" r="6" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="colita"/>
+      <circle cx="298" cy="223" r="6" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="colita"/>
+      <path d="M 165 108 C 163 148 187 172 205 174 C 223 172 247 148 245 108 C 243 46 167 46 165 108 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="piel"/>
+      <circle cx="175" cy="143" r="6.5" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="cachetes"/>
+      <circle cx="235" cy="143" r="6.5" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="cachetes"/>
+      <path d="M 205 56 C 160 54 152 90 156 122 C 184 114 202 96 210 74 C 220 98 238 112 254 122 C 258 90 250 54 205 56 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="pelo"/>
+      <path d="M 150 116 C 138 18 272 18 260 116 L 250 114 C 256 36 154 36 160 114 Z" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="orejera-vincha"/>
+      <circle cx="154" cy="126" r="18" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="orejera-izq"/>
+      <circle cx="256" cy="126" r="18" fill="white" stroke="#333" stroke-width="3" stroke-linejoin="round" data-zona="orejera-der"/>
+      <g pointer-events="none">
+        <path d="M 28.0 22.9 L 28.0 45.0 M 18.4 28.5 L 37.6 39.5 M 18.4 39.5 L 37.6 28.5" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 82.0 66.2 L 82.0 85.8 M 73.6 71.1 L 90.4 80.9 M 73.6 80.9 L 90.4 71.1" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 128.0 23.6 L 128.0 44.4 M 119.0 28.8 L 137.0 39.2 M 119.0 39.2 L 137.0 28.8" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 292.0 22.9 L 292.0 45.0 M 282.4 28.5 L 301.6 39.5 M 282.4 39.5 L 301.6 28.5" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 394.0 25.6 L 394.0 46.4 M 385.0 30.8 L 403.0 41.2 M 385.0 41.2 L 403.0 30.8" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 296.0 87.5 L 296.0 104.5 M 288.7 91.8 L 303.3 100.2 M 288.7 100.2 L 303.3 91.8" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 398.0 100.9 L 398.0 119.1 M 390.1 105.5 L 405.9 114.5 M 390.1 114.5 L 405.9 105.5" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 24.0 87.5 L 24.0 104.5 M 16.7 91.8 L 31.3 100.2 M 16.7 100.2 L 31.3 91.8" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <ellipse cx="187" cy="124" rx="8.5" ry="11" fill="white" stroke="#333" stroke-width="2"/>
+        <ellipse cx="187" cy="125" rx="6" ry="9" fill="#333"/>
+        <circle cx="189" cy="120" r="3" fill="white"/>
+        <circle cx="185" cy="129" r="1.5" fill="white"/>
+        <path d="M 195 117 Q 187 109 178 119 L 173 116" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 192 105 Q 185 101 178 105" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <ellipse cx="223" cy="124" rx="8.5" ry="11" fill="white" stroke="#333" stroke-width="2"/>
+        <ellipse cx="223" cy="125" rx="6" ry="9" fill="#333"/>
+        <circle cx="225" cy="120" r="3" fill="white"/>
+        <circle cx="221" cy="129" r="1.5" fill="white"/>
+        <path d="M 215 117 Q 223 109 232 119 L 237 116" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 218 105 Q 225 101 232 105" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 202 139 Q 205 142 208 139" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 193 150 Q 205 163 217 150" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 170 84 C 164 94 162 104 163 112 M 186 74 C 180 88 174 98 168 106 M 240 84 C 246 94 248 104 247 110 M 226 76 C 232 90 238 98 244 106" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 170 188 Q 205 208 240 188" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 220 224 L 242 218 M 223 236 L 245 230" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 160 366 L 155 380 M 182 372 L 180 386 M 205 374 L 205 388 M 228 372 L 230 386 M 250 366 L 255 380" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 186 470 L 203 476 M 203 470 L 186 476 M 184 482 L 203 488 M 203 482 L 184 488 M 180 494 L 200 500" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 160 519 L 160 529 M 205 519 L 205 529 M 372 372 L 383 372 M 372 418 L 383 418" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 320 400 L 326 416 M 326 400 L 320 416 M 333 402 L 339 416 M 339 402 L 333 416" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 122 478 Q 136 464 152 474 M 120 556 Q 200 580 290 550 M 130 540 Q 180 556 240 548 M 232 470 Q 256 458 280 466 M 236 500 Q 262 490 290 500" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="62" cy="408" r="3.5" fill="#333"/>
+        <circle cx="82" cy="406" r="3.5" fill="#333"/>
+        <path d="M 60 428 Q 70 436 82 430" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 42 462 L 24 444 M 102 462 L 128 440 M 118 448 L 118 436 M 118 448 L 130 450" fill="none" stroke="#333" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="326" cy="463" r="4.5" fill="#333"/>
+        <circle cx="355" cy="463" r="4.5" fill="#333"/>
+        <ellipse cx="340" cy="477" rx="6" ry="4.5" fill="#333"/>
+        <path d="M 340 481 L 340 486 M 332 487 Q 336 492 340 486 Q 344 492 348 487" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 316 572 L 316 580 M 326 572 L 326 580 M 354 572 L 354 580 M 364 572 L 364 580" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="63" cy="224" r="2" fill="#333"/>
+        <path d="M 25 205 L 41 205 M 33 196 L 33 214 M 75 205 L 91 205 M 83 196 L 83 214" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
     </svg>`
   },
 ];
 
 let dibujoActual = 0;
-let coloresZonas = {};
+// Lo pintado en cada dibujo, por nombre: { '🌸 Flor': { petalo1: '#FF4757' } }
+let coloresPorDibujo = JSON.parse(leer('deditos-colores') || '{}');
+let historialColorear = [];
+
+function coloresActuales() {
+  return coloresPorDibujo[DIBUJOS[dibujoActual].nombre] || {};
+}
+
+function aplicarColores(colores) {
+  coloresPorDibujo[DIBUJOS[dibujoActual].nombre] = colores;
+  guardar('deditos-colores', JSON.stringify(coloresPorDibujo));
+  document.querySelectorAll('#svg-container [data-zona]').forEach(z => {
+    z.style.fill = colores[z.dataset.zona] || '';
+  });
+}
 
 function renderDibujo() {
-  coloresZonas = {};
-  const container = document.getElementById('svg-container');
-  container.innerHTML = DIBUJOS[dibujoActual].svg;
+  historialColorear = [];
+  document.getElementById('svg-container').innerHTML = DIBUJOS[dibujoActual].svg;
   document.getElementById('dibujo-counter').textContent = `${dibujoActual + 1} / ${DIBUJOS.length}`;
+  aplicarColores(coloresActuales());
+}
 
-  const svg = container.querySelector('svg');
-  if (!svg) return;
+// La zona tocada o, si el dedo cayó apenas afuera, la más cercana
+function zonaEn(x, y) {
+  for (let r = 0; r <= 20; r += 4) {
+    for (let a = 0; a < Math.PI * 2; a += Math.PI / 6) {
+      const el = document.elementFromPoint(x + r * Math.cos(a), y + r * Math.sin(a));
+      if (el && el.closest('#svg-container') && el.dataset.zona) return el.dataset.zona;
+    }
+  }
+  return null;
+}
 
-  // Pintar zonas al tocar
-  svg.querySelectorAll('[data-zona]').forEach(el => {
-    const handler = (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      const zona = el.getAttribute('data-zona');
-      // Pintar todos los elementos de la misma zona
-      svg.querySelectorAll(`[data-zona="${zona}"]`).forEach(z => {
-        z.style.fill = currentColor;
-        coloresZonas[zona] = currentColor;
-      });
-      // Feedback visual
-      el.style.transform = 'scale(1.02)';
-      setTimeout(() => el.style.transform = '', 200);
-    };
-    el.addEventListener('click', handler);
-    el.addEventListener('touchstart', handler, { passive: false });
-    el.style.cursor = 'pointer';
-    el.style.transition = 'transform 0.15s';
-  });
+document.getElementById('svg-container').addEventListener('pointerdown', e => {
+  e.preventDefault();
+  const zona = zonaEn(e.clientX, e.clientY);
+  const colores = coloresActuales();
+  if (!zona || colores[zona] === currentColor) return;
+  historialColorear.push(colores);
+  aplicarColores({ ...colores, [zona]: currentColor });
+});
+
+function undoColorear() {
+  if (historialColorear.length > 0) aplicarColores(historialColorear.pop());
 }
 
 function prevDibujo() {
@@ -716,7 +1416,8 @@ function nextDibujo() {
 }
 
 function clearColorear() {
-  renderDibujo();
+  historialColorear.push(coloresActuales());
+  aplicarColores({});
 }
 
 function saveColorear() {
@@ -733,6 +1434,619 @@ function saveColorear() {
   showToast('✅ ¡Guardado!');
 }
 
+// ===== ROMPECABEZAS =====
+// Con svg propio (ya coloreado), o un dibujo de Colorear con sus colores por zona: vale el prefijo más largo que coincida con data-zona
+const PUZZLES = [
+  { nombre: '🐶 Perrito', fondo: '#FFFFFF', colores: {
+    cielo: '#BDE6FF', monte: '#A8E6A1', pasto: '#7ED67E', sol: '#FFD700', tronco: '#A9713F', copa: '#2EB872', manzanas: '#FF4757',
+    banco: '#E09B5A', 'banco-patas': '#8B5A2B', perro: '#FFE3B8', mancha: '#B9743A', collar: '#FF4757', medalla: '#FFD700', lengua: '#FF8FA3',
+    pelota: '#1E90FF', 'pelota-franja': '#FFD700', tallo: '#2E9E4F', flor1: '#FF69B4', flor2: '#A855F7', flor3: '#FF7F50', 'flor-centro': '#FFD700',
+    'mariposa-alas': '#FF7F50', 'mariposa-alitas': '#FF69B4' } },
+  { nombre: '🐠 Fondo del mar', svg: `
+    <svg viewBox="0 0 420 560" xmlns="http://www.w3.org/2000/svg">
+      <path d="M 0 0 H 420 V 560 H 0 Z" fill="#8FDDF8"/>
+      <path d="M 0 190 Q 105 160 210 190 T 420 190 V 560 H 0 Z" fill="#6CC8F0"/>
+      <path d="M 0 350 Q 105 320 210 350 T 420 350 V 560 H 0 Z" fill="#4DB2E5"/>
+      <path d="M -4 490 Q 90 455 200 484 T 424 470 V 564 H -4 Z" fill="#FFE0A3" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 120 72 V 40 H 142" fill="none" stroke="#333" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 120 72 V 40 H 142" fill="none" stroke="#FF7F50" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="92" y="66" width="52" height="34" rx="8" fill="#FF7F50" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 34 120 L 12 96 V 152 Z" fill="#FF7F50" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="112" cy="124" rx="82" ry="42" fill="#FFD700" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="76" cy="120" r="14" fill="#D6F4FF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="114" cy="120" r="14" fill="#D6F4FF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="152" cy="120" r="14" fill="#D6F4FF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 60 148 Q 112 164 166 146" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 362 116 L 402 86 Q 394 118 402 150 Z" fill="#FF7F50" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 290 84 Q 318 48 344 90 Z" fill="#FF7F50" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="312" cy="118" rx="60" ry="38" fill="#FF7F50" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 296 81 Q 282 118 296 155 L 316 156 Q 302 118 316 80 Z" fill="#FFFFFF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 344 87 Q 336 118 344 149 L 358 141 Q 352 118 358 95 Z" fill="#FFFFFF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="274" cy="108" rx="7.2" ry="9.6" fill="#333"/><circle cx="276.16" cy="104.4" r="2.88" fill="white"/>
+      <path d="M 258 128 Q 268 138 280 130" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 76 330 Q 60 376 24 366" fill="none" stroke="#333" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><path d="M 76 330 Q 60 376 24 366" fill="none" stroke="#B57BFF" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 142 330 Q 160 376 194 362" fill="none" stroke="#333" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><path d="M 142 330 Q 160 376 194 362" fill="none" stroke="#B57BFF" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 90 340 Q 90 398 56 410" fill="none" stroke="#333" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><path d="M 90 340 Q 90 398 56 410" fill="none" stroke="#B57BFF" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 128 340 Q 130 398 164 410" fill="none" stroke="#333" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><path d="M 128 340 Q 130 398 164 410" fill="none" stroke="#B57BFF" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 109 344 V 408" fill="none" stroke="#333" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><path d="M 109 344 V 408" fill="none" stroke="#B57BFF" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 54 300 C 48 220 170 220 164 300 Q 166 346 109 350 Q 52 346 54 300 Z" fill="#B57BFF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="90" cy="294" rx="7.8" ry="10.4" fill="#333"/><circle cx="92.34" cy="290.1" r="3.12" fill="white"/>
+      <ellipse cx="128" cy="294" rx="7.8" ry="10.4" fill="#333"/><circle cx="130.34" cy="290.1" r="3.12" fill="white"/>
+      <path d="M 65 312 a 8 8 0 1 0 16 0 a 8 8 0 1 0 -16 0 M 137 312 a 8 8 0 1 0 16 0 a 8 8 0 1 0 -16 0" fill="#FF9EB5"/>
+      <path d="M 98 314 Q 109 328 120 314" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="252" cy="276" rx="34" ry="15" fill="#8EDB8E" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-35 252 276)"/>
+      <ellipse cx="258" cy="350" rx="28" ry="13" fill="#8EDB8E" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" transform="rotate(35 258 350)"/>
+      <ellipse cx="352" cy="276" rx="30" ry="13" fill="#8EDB8E" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" transform="rotate(35 352 276)"/>
+      <ellipse cx="350" cy="350" rx="24" ry="11" fill="#8EDB8E" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-35 350 350)"/>
+      <circle cx="378" cy="312" r="26" fill="#8EDB8E" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="302" cy="312" rx="62" ry="46" fill="#2EB872" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="302" cy="312" r="18" fill="#A8E6A1" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="270" cy="298" r="10" fill="#A8E6A1" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="334" cy="298" r="10" fill="#A8E6A1" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="276" cy="334" r="10" fill="#A8E6A1" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="330" cy="334" r="10" fill="#A8E6A1" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="384" cy="306" rx="6" ry="8" fill="#333"/><circle cx="385.8" cy="303" r="2.4" fill="white"/>
+      <path d="M 380 324 Q 388 328 394 320" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 22 520 Q 4 490 24 464 T 22 420" fill="none" stroke="#333" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M 22 520 Q 4 490 24 464 T 22 420" fill="none" stroke="#2EB872" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 188 530 Q 172 506 190 484 T 188 446" fill="none" stroke="#333" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M 188 530 Q 172 506 190 484 T 188 446" fill="none" stroke="#2EB872" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 48 470 Q 48 432 82 432 H 136 Q 168 432 168 470 Z" fill="#B9743A" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 56 474 Q 64 456 80 466 Q 92 452 108 464 Q 122 452 136 466 Q 152 456 160 474 Z" fill="#FFD700" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="48" y="474" width="120" height="56" rx="6" fill="#B9743A" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="98" y="466" width="20" height="26" rx="4" fill="#FFD700" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 50 504 H 166" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 396 540 V 440 M 396 490 L 376 468 M 396 476 L 412 456" fill="none" stroke="#333" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="M 396 540 V 440 M 396 490 L 376 468 M 396 476 L 412 456" fill="none" stroke="#FF69B4" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 262 486 L 244 462" fill="none" stroke="#333" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M 262 486 L 244 462" fill="none" stroke="#FF4757" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 334 486 L 352 462" fill="none" stroke="#333" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M 334 486 L 352 462" fill="none" stroke="#FF4757" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 244 466 C 214 462 220 424 246 432 L 242 446 L 256 438 C 266 452 258 468 244 466 Z" fill="#FF4757" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 352 466 C 382 462 376 424 350 432 L 354 446 L 340 438 C 330 452 338 468 352 466 Z" fill="#FF4757" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 262 516 L 244 530 M 268 524 L 254 540 M 334 516 L 352 530 M 328 524 L 342 540" fill="none" stroke="#333" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="298" cy="502" rx="46" ry="31" fill="#FF4757" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="284" cy="494" rx="6" ry="8" fill="#333"/><circle cx="285.8" cy="491" r="2.4" fill="white"/><ellipse cx="312" cy="494" rx="6" ry="8" fill="#333"/><circle cx="313.8" cy="491" r="2.4" fill="white"/><path d="M 290 506 Q 298 515 306 506" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 266 508 a 6 6 0 1 0 12 0 a 6 6 0 1 0 -12 0 M 318 508 a 6 6 0 1 0 12 0 a 6 6 0 1 0 -12 0" fill="#FF9EB5"/>
+      <path d="M 226 516 L 231 526 L 241 527 L 234 534 L 235 545 L 226 540 L 217 545 L 218 534 L 211 527 L 221 526 Z" fill="#FFB347" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="222" cy="60" r="9" fill="#E8FAFF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="236" cy="36" r="6" fill="#E8FAFF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="196" cy="250" r="8" fill="#E8FAFF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="208" cy="226" r="5" fill="#E8FAFF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="226" cy="412" r="8" fill="#E8FAFF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="214" cy="388" r="5" fill="#E8FAFF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="30" cy="206" r="7" fill="#E8FAFF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="400" cy="214" r="7" fill="#E8FAFF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+    </svg>`
+  },
+  { nombre: '🚀 Espacio', svg: `
+    <svg viewBox="0 0 420 560" xmlns="http://www.w3.org/2000/svg">
+      <path d="M 0 0 H 420 V 560 H 0 Z" fill="#5C63C9"/>
+      <path d="M 0 0 H 420 V 200 Q 210 270 0 200 Z" fill="#4A50B0"/>
+      <path d="M 34 25 L 38 33 L 46 34 L 40 40 L 42 49 L 34 44 L 26 49 L 28 40 L 22 34 L 30 33 Z" fill="#FFD700" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 190 31 L 194 40 L 204 41 L 197 48 L 199 58 L 190 54 L 181 58 L 183 48 L 176 41 L 186 40 Z" fill="#FFD700" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 248 120 L 251 126 L 258 127 L 253 132 L 254 138 L 248 135 L 242 138 L 243 132 L 238 127 L 245 126 Z" fill="#FFD700" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 398 177 L 402 185 L 410 186 L 404 192 L 406 201 L 398 196 L 390 201 L 392 192 L 386 186 L 394 185 Z" fill="#FFD700" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 34 200 L 38 208 L 47 210 L 41 216 L 42 225 L 34 221 L 26 225 L 27 216 L 21 210 L 30 208 Z" fill="#FFD700" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 128 217 L 131 222 L 137 223 L 132 227 L 133 233 L 128 230 L 123 233 L 124 227 L 119 223 L 125 222 Z" fill="#FFD700" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 396 407 L 400 415 L 408 416 L 402 422 L 404 431 L 396 426 L 388 431 L 390 422 L 384 416 L 392 415 Z" fill="#FFD700" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 30 413 L 33 420 L 40 421 L 35 426 L 36 433 L 30 430 L 24 433 L 25 426 L 20 421 L 27 420 Z" fill="#FFD700" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 276 25 L 279 30 L 285 31 L 280 35 L 281 41 L 276 38 L 271 41 L 272 35 L 267 31 L 273 30 Z" fill="#FFD700" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="104" cy="122" r="48" fill="#FF9F5A" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 60 106 Q 104 92 148 106 L 151 118 Q 104 104 57 118 Z" fill="#FFC27A"/>
+      <path d="M 54 128 C 6 146 40 164 104 140 C 170 116 196 88 150 104" fill="none" stroke="#333" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 54 128 C 6 146 40 164 104 140 C 170 116 196 88 150 104" fill="none" stroke="#4ECDC4" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="330" cy="102" r="54" fill="#FFF0A8" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="302" cy="72" r="9" fill="#FFDF6B" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="362" cy="78" r="7" fill="#FFDF6B" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="356" cy="136" r="9" fill="#FFDF6B" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 304 98 Q 312 106 320 98 M 338 98 Q 346 106 354 98" fill="none" stroke="#333" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 320 118 Q 329 128 338 118" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 292 114 a 7 7 0 1 0 14 0 a 7 7 0 1 0 -14 0 M 352 114 a 7 7 0 1 0 14 0 a 7 7 0 1 0 -14 0" fill="#FF9EB5"/>
+      <path d="M 182 384 Q 210 480 238 384 Z" fill="#FF7F50" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 194 384 Q 210 438 226 384 Z" fill="#FFD700" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 172 300 Q 138 330 142 392 L 178 370 Z" fill="#FF4757" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 248 300 Q 282 330 278 392 L 242 370 Z" fill="#FF4757" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 210 176 C 258 220 262 320 242 386 H 178 C 158 320 162 220 210 176 Z" fill="#FFFFFF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 210 176 C 230 194 242 218 248 242 Q 210 256 172 242 C 178 218 190 194 210 176 Z" fill="#FF4757" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="210" cy="292" r="31" fill="#4ECDC4" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="210" cy="292" r="23" fill="#D6F4FF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 196 284 L 194 272 L 204 279 H 216 L 226 272 L 224 284 Q 228 304 210 306 Q 192 304 196 284 Z" fill="#FFB347" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="203" cy="290" r="2.6" fill="#333"/><circle cx="217" cy="290" r="2.6" fill="#333"/>
+      <path d="M 206 297 Q 210 301 214 297" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 176 350 Q 210 362 244 350 L 243 366 Q 210 378 177 366 Z" fill="#1E90FF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 52 330 L 26 304" fill="none" stroke="#333" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="M 52 330 L 26 304" fill="none" stroke="#FFFFFF" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 98 330 L 122 350" fill="none" stroke="#333" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="M 98 330 L 122 350" fill="none" stroke="#FFFFFF" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 64 364 L 58 398" fill="none" stroke="#333" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><path d="M 64 364 L 58 398" fill="none" stroke="#FFFFFF" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 88 364 L 98 396" fill="none" stroke="#333" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><path d="M 88 364 L 98 396" fill="none" stroke="#FFFFFF" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="48" y="316" width="56" height="56" rx="16" fill="#FFFFFF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="62" y="336" width="28" height="20" rx="4" fill="#FF69B4" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="76" cy="288" r="36" fill="#FFFFFF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="76" cy="290" rx="26" ry="22" fill="#FFDCC4" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="66" cy="286" rx="4.8" ry="6.4" fill="#333"/><circle cx="67.44" cy="283.6" r="1.92" fill="white"/><ellipse cx="86" cy="286" rx="4.8" ry="6.4" fill="#333"/><circle cx="87.44" cy="283.6" r="1.92" fill="white"/><path d="M 69.6 295.6 Q 76 302.8 82.4 295.6" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 312 306 A 34 38 0 0 1 380 306 Z" fill="#D6F4FF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="346" cy="292" r="17" fill="#7ED67E" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="340" cy="290" rx="4.2" ry="5.6" fill="#333"/><circle cx="341.26" cy="287.9" r="1.68" fill="white"/>
+      <ellipse cx="352" cy="290" rx="4.2" ry="5.6" fill="#333"/><circle cx="353.26" cy="287.9" r="1.68" fill="white"/>
+      <path d="M 341 300 Q 346 304 351 300" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="346" cy="314" rx="60" ry="19" fill="#A8ADC4" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="308" cy="316" r="6" fill="#FFD700" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="334" cy="316" r="6" fill="#FF4757" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="360" cy="316" r="6" fill="#FFD700" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="384" cy="316" r="6" fill="#FF4757" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M -4 476 Q 210 420 424 476 V 564 H -4 Z" fill="#C79BFF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="200" cy="500" rx="26" ry="9" fill="#A877EE" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="60" cy="546" rx="24" ry="8" fill="#A877EE" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="236" cy="544" rx="20" ry="7" fill="#A877EE" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 88 440 L 78 416 M 122 440 L 132 416" fill="none" stroke="#333" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="78" cy="412" r="7" fill="#FF69B4" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="132" cy="412" r="7" fill="#FF69B4" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 74 494 L 50 476" fill="none" stroke="#333" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="M 74 494 L 50 476" fill="none" stroke="#7ED67E" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 136 494 L 160 476" fill="none" stroke="#333" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="M 136 494 L 160 476" fill="none" stroke="#7ED67E" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 66 476 C 64 424 146 424 144 476 C 150 520 146 540 134 540 H 76 C 64 540 60 520 66 476 Z" fill="#7ED67E" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="105" cy="464" r="19" fill="#FFFFFF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="105" cy="466" rx="9" ry="12" fill="#333"/><circle cx="107.7" cy="461.5" r="3.6" fill="white"/>
+      <path d="M 90 496 Q 105 512 120 496" fill="none" stroke="#333" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 71 488 a 6 6 0 1 0 12 0 a 6 6 0 1 0 -12 0 M 127 488 a 6 6 0 1 0 12 0 a 6 6 0 1 0 -12 0" fill="#FF9EB5"/>
+      <path d="M 320 432 V 414" fill="none" stroke="#333" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="320" cy="410" r="7" fill="#FF4757" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="286" y="432" width="68" height="48" rx="10" fill="#4ECDC4" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="306" cy="454" r="9" fill="#FFFFFF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="334" cy="454" r="9" fill="#FFFFFF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="306" cy="454" r="4" fill="#333"/><circle cx="334" cy="454" r="4" fill="#333"/>
+      <path d="M 310 470 H 330" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="280" y="484" width="80" height="42" rx="8" fill="#1E90FF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="302" cy="505" r="6" fill="#FFD700" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="320" cy="505" r="6" fill="#FF4757" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="338" cy="505" r="6" fill="#2ED573" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="272" y="526" width="96" height="20" rx="10" fill="#6B7086" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="290" cy="536" r="6" fill="#D5D9E6" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="320" cy="536" r="6" fill="#D5D9E6" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="350" cy="536" r="6" fill="#D5D9E6" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+    </svg>`
+  },
+  { nombre: '🐮 Granja', svg: `
+    <svg viewBox="0 0 420 560" xmlns="http://www.w3.org/2000/svg">
+      <path d="M 0 0 H 420 V 560 H 0 Z" fill="#BDE6FF"/>
+      <circle cx="386" cy="34" r="26" fill="#FFD700" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 206 80 q -18 -20 8 -28 q 8 -24 32 -12 q 22 -12 32 10 q 26 6 10 30 Z" fill="#FFFFFF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M -4 220 Q 120 160 240 206 T 424 190 V 564 H -4 Z" fill="#A8E6A1" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M -4 380 Q 160 350 424 384 V 564 H -4 Z" fill="#7ED67E" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="30" y="120" width="134" height="116" rx="2" fill="#E5484D" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 16 126 L 40 74 L 97 42 L 154 74 L 178 126 Z" fill="#FFFFFF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 34 122 L 52 84 L 97 60 L 142 84 L 160 122 Z" fill="#E5484D" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="97" cy="96" r="14" fill="#FFE9B0" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="70" y="162" width="54" height="74" rx="2" fill="#FFFFFF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 70 162 L 124 236 M 124 162 L 70 236" fill="none" stroke="#333" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 318 128 H 350 L 362 226 H 306 Z" fill="#FFE9B0" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 314 130 Q 334 96 354 130 Z" fill="#FF7F50" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="324" y="194" width="20" height="32" rx="8" fill="#8B5A2B" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <g transform="rotate(45 334 134)"><path d="M 334 134 L 326 122 V 74 H 344 V 122 Z" fill="#FFFFFF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></g>
+      <g transform="rotate(135 334 134)"><path d="M 334 134 L 326 122 V 74 H 344 V 122 Z" fill="#FFFFFF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></g>
+      <g transform="rotate(225 334 134)"><path d="M 334 134 L 326 122 V 74 H 344 V 122 Z" fill="#FFFFFF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></g>
+      <g transform="rotate(315 334 134)"><path d="M 334 134 L 326 122 V 74 H 344 V 122 Z" fill="#FFFFFF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></g>
+      <circle cx="334" cy="134" r="9" fill="#FF4757" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 190 306 Q 212 316 204 348" fill="none" stroke="#333" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M 190 306 Q 212 316 204 348" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="92" y="346" width="17" height="46" rx="5" fill="#FFFFFF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="112" y="346" width="17" height="46" rx="5" fill="#FFFFFF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="154" y="346" width="17" height="46" rx="5" fill="#FFFFFF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="174" y="346" width="17" height="46" rx="5" fill="#FFFFFF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="84" y="292" width="112" height="68" rx="28" fill="#FFFFFF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 128 294 q 30 -4 32 16 q -4 22 -26 16 q -18 -10 -6 -32 Z" fill="#555B6E"/>
+      <path d="M 172 330 q 20 -8 22 6 q -4 22 -22 18 Z" fill="#555B6E"/>
+      <ellipse cx="132" cy="360" rx="14" ry="9" fill="#FF9EB5" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="34" cy="276" rx="17" ry="10" fill="#555B6E" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" transform="rotate(20 34 276)"/>
+      <ellipse cx="102" cy="276" rx="17" ry="10" fill="#FFFFFF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-20 102 276)"/>
+      <path d="M 48 262 Q 40 246 50 240 Q 58 250 60 260 Z" fill="#FFE9B0" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 88 262 Q 96 246 86 240 Q 78 250 76 260 Z" fill="#FFE9B0" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 42 280 C 42 250 94 250 94 280 V 306 Q 94 328 68 328 Q 42 328 42 306 Z" fill="#FFFFFF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="68" cy="314" rx="31" ry="19" fill="#FFB9C8" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="56" cy="284" rx="6" ry="8" fill="#333"/><circle cx="57.8" cy="281" r="2.4" fill="white"/>
+      <ellipse cx="80" cy="284" rx="6" ry="8" fill="#333"/><circle cx="81.8" cy="281" r="2.4" fill="white"/>
+      <circle cx="58" cy="310" r="3" fill="#333"/><circle cx="78" cy="310" r="3" fill="#333"/>
+      <path d="M 60 321 Q 68 327 76 321" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="270" y="238" width="64" height="60" rx="6" fill="#D6F4FF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="262" y="228" width="82" height="14" rx="5" fill="#FF7F50" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="334" y="278" width="68" height="46" rx="8" fill="#2EB872" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="262" y="292" width="86" height="42" rx="8" fill="#2EB872" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 380 278 V 246" fill="none" stroke="#333" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 380 278 V 246" fill="none" stroke="#A8ADC4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="396" cy="300" r="6" fill="#FFD700" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="284" cy="336" r="40" fill="#555B6E" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="284" cy="336" r="20" fill="#FFD700" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="374" cy="350" r="26" fill="#555B6E" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="374" cy="350" r="12" fill="#FFD700" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 176 470 q 16 -8 10 6 q -8 8 -4 -8 q 8 -12 18 -4" fill="none" stroke="#333" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M 176 470 q 16 -8 10 6 q -8 8 -4 -8 q 8 -12 18 -4" fill="none" stroke="#FF9EB5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="84" y="506" width="17" height="30" rx="5" fill="#FF9EB5" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="106" y="506" width="17" height="30" rx="5" fill="#FF9EB5" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="140" y="506" width="17" height="30" rx="5" fill="#FF9EB5" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="160" y="506" width="17" height="30" rx="5" fill="#FF9EB5" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="128" cy="480" rx="56" ry="38" fill="#FFB9C8" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 42 434 L 38 406 L 66 422 Z" fill="#FF9EB5" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 102 434 L 106 406 L 78 422 Z" fill="#FF9EB5" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="72" cy="456" r="39" fill="#FFB9C8" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="56" cy="448" rx="6" ry="8" fill="#333"/><circle cx="57.8" cy="445" r="2.4" fill="white"/>
+      <ellipse cx="88" cy="448" rx="6" ry="8" fill="#333"/><circle cx="89.8" cy="445" r="2.4" fill="white"/>
+      <ellipse cx="72" cy="468" rx="16" ry="12" fill="#FF9EB5" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="66" cy="468" r="3" fill="#333"/><circle cx="78" cy="468" r="3" fill="#333"/>
+      <path d="M 62 484 Q 72 490 82 484" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 292 506 V 526 H 282 M 312 506 V 526 H 302" fill="none" stroke="#FF7F50" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 342 440 Q 372 420 366 460 Q 360 496 328 498 Z" fill="#FF7F50" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 262 428 C 260 396 304 392 306 430 Q 330 446 350 440 C 358 490 330 512 298 510 C 262 508 252 470 262 428 Z" fill="#FFFFFF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 268 406 Q 262 388 274 392 Q 280 378 288 392 Q 300 384 298 404 Q 284 398 268 406 Z" fill="#FF4757" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 262 428 L 242 436 L 262 444 Z" fill="#FFB347" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 256 444 Q 248 460 260 462 Q 268 456 264 444 Z" fill="#FF4757" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="278" cy="424" rx="6" ry="8" fill="#333"/><circle cx="279.8" cy="421" r="2.4" fill="white"/>
+      <path d="M 296 460 Q 330 450 336 470 Q 322 494 300 482 Z" fill="#FFE9B0" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="236" cy="520" r="17" fill="#FFE066" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="231" cy="517" rx="4.2" ry="5.6" fill="#333"/><circle cx="232.26" cy="514.9" r="1.68" fill="white"/>
+      <path d="M 220 521 L 210 525 L 221 529 Z" fill="#FF7F50" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 232 537 V 544 M 241 537 V 544" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="364" cy="524" r="17" fill="#FFE066" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="359" cy="521" rx="4.2" ry="5.6" fill="#333"/><circle cx="360.26" cy="518.9" r="1.68" fill="white"/>
+      <path d="M 348 525 L 338 529 L 349 533 Z" fill="#FF7F50" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 360 541 V 548 M 369 541 V 548" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="22" cy="513" r="6" fill="#FF69B4" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="31" cy="519" r="6" fill="#FF69B4" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="27" cy="529" r="6" fill="#FF69B4" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="17" cy="529" r="6" fill="#FF69B4" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="13" cy="519" r="6" fill="#FF69B4" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="22" cy="522" r="5" fill="#FFD700" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="204" cy="537" r="6" fill="#FF69B4" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="213" cy="543" r="6" fill="#FF69B4" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="209" cy="553" r="6" fill="#FF69B4" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="199" cy="553" r="6" fill="#FF69B4" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="195" cy="543" r="6" fill="#FF69B4" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="204" cy="546" r="5" fill="#FFD700" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="400" cy="471" r="6" fill="#FF69B4" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="409" cy="477" r="6" fill="#FF69B4" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="405" cy="487" r="6" fill="#FF69B4" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="395" cy="487" r="6" fill="#FF69B4" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="391" cy="477" r="6" fill="#FF69B4" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="400" cy="480" r="5" fill="#FFD700" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+    </svg>`
+  },
+  { nombre: '🦁 Safari', svg: `
+    <svg viewBox="0 0 420 560" xmlns="http://www.w3.org/2000/svg">
+      <path d="M 0 0 H 420 V 560 H 0 Z" fill="#FFE3A8"/>
+      <circle cx="212" cy="92" r="40" fill="#FF9F5A" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 28 64 q -18 -20 8 -28 q 8 -24 32 -12 q 22 -12 32 10 q 26 6 10 30 Z" fill="#FFFFFF" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M -4 226 Q 100 180 210 214 T 424 200 V 564 H -4 Z" fill="#F2C46D" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M -4 384 Q 200 350 424 390 V 564 H -4 Z" fill="#A5D66B" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 344 110 Q 352 170 336 232 H 378 Q 366 170 376 110 Z" fill="#A9713F" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 352 150 Q 316 150 286 142" fill="none" stroke="#333" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><path d="M 352 150 Q 316 150 286 142" fill="none" stroke="#A9713F" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 256 92 Q 238 58 276 48 Q 288 12 332 26 Q 370 -4 404 26 H 424 V 116 Q 390 134 360 116 Q 326 136 300 116 Q 266 122 256 92 Z" fill="#2EB872" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 300 214 Q 270 226 276 200" fill="none" stroke="#333" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M 300 214 Q 270 226 276 200" fill="none" stroke="#A9622E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 296 178 L 290 146" fill="none" stroke="#333" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="M 296 178 L 290 146" fill="none" stroke="#A9622E" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 324 178 L 330 152" fill="none" stroke="#333" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="M 324 178 L 330 152" fill="none" stroke="#A9622E" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="310" cy="196" rx="19" ry="23" fill="#A9622E" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="310" cy="200" rx="11" ry="14" fill="#FFDCC4" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="284" cy="160" r="9" fill="#FFDCC4" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="336" cy="160" r="9" fill="#FFDCC4" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="310" cy="162" r="24" fill="#A9622E" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="310" cy="167" rx="18" ry="15" fill="#FFDCC4" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="302" cy="161" rx="4.2" ry="5.6" fill="#333"/><circle cx="303.26" cy="158.9" r="1.68" fill="white"/><ellipse cx="318" cy="161" rx="4.2" ry="5.6" fill="#333"/><circle cx="319.26" cy="158.9" r="1.68" fill="white"/><path d="M 304.4 169.4 Q 310 175.7 315.6 169.4" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 72 340 V 402" fill="none" stroke="#333" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/><path d="M 72 340 V 402" fill="none" stroke="#FFD166" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 96 342 V 404" fill="none" stroke="#333" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/><path d="M 96 342 V 404" fill="none" stroke="#FFD166" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 136 342 V 404" fill="none" stroke="#333" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/><path d="M 136 342 V 404" fill="none" stroke="#FFD166" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 160 338 V 402" fill="none" stroke="#333" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/><path d="M 160 338 V 402" fill="none" stroke="#FFD166" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 172 304 Q 190 320 184 344" fill="none" stroke="#333" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M 172 304 Q 190 320 184 344" fill="none" stroke="#FFD166" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 72 150 H 106 L 118 284 Q 176 276 178 318 Q 176 352 120 352 Q 60 352 62 310 Z" fill="#FFD166" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 78 180 l 14 -4 l 6 14 l -14 6 Z" fill="#C98A3C"/>
+      <path d="M 88 216 l 16 -2 l 2 16 l -16 2 Z" fill="#C98A3C"/>
+      <path d="M 74 248 l 14 0 l 0 16 l -16 0 Z" fill="#C98A3C"/>
+      <path d="M 96 282 l 18 -2 l 2 18 l -20 2 Z" fill="#C98A3C"/>
+      <path d="M 134 294 l 18 -2 l 4 18 l -20 2 Z" fill="#C98A3C"/>
+      <path d="M 80 316 l 18 0 l 0 16 l -18 -2 Z" fill="#C98A3C"/>
+      <path d="M 122 322 l 18 -2 l 2 16 l -18 2 Z" fill="#C98A3C"/>
+      <path d="M 78 112 V 92 M 98 112 V 92" fill="none" stroke="#333" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="78" cy="90" r="6" fill="#C98A3C" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="98" cy="90" r="6" fill="#C98A3C" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="54" cy="120" rx="14" ry="8" fill="#FFD166" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" transform="rotate(15 54 120)"/>
+      <ellipse cx="122" cy="120" rx="14" ry="8" fill="#FFD166" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-15 122 120)"/>
+      <path d="M 64 128 C 62 100 114 100 112 128 Q 114 168 88 170 Q 62 168 64 128 Z" fill="#FFD166" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="88" cy="154" rx="22" ry="15" fill="#FFF0C9" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="78" cy="128" rx="6" ry="8" fill="#333"/><circle cx="79.8" cy="125" r="2.4" fill="white"/>
+      <ellipse cx="98" cy="128" rx="6" ry="8" fill="#333"/><circle cx="99.8" cy="125" r="2.4" fill="white"/>
+      <path d="M 80 158 Q 88 165 96 158" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 392 300 Q 408 316 402 338" fill="none" stroke="#333" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M 392 300 Q 408 316 402 338" fill="none" stroke="#A9B8D0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="282" y="346" width="24" height="48" rx="6" fill="#A9B8D0" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="310" y="346" width="24" height="48" rx="6" fill="#A9B8D0" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="348" y="346" width="24" height="48" rx="6" fill="#A9B8D0" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="372" y="346" width="24" height="48" rx="6" fill="#A9B8D0" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="270" y="268" width="128" height="96" rx="42" fill="#A9B8D0" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="326" cy="296" rx="26" ry="36" fill="#8FA0BD" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="268" cy="296" r="40" fill="#A9B8D0" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 246 312 Q 230 340 238 362 Q 226 372 216 358" fill="none" stroke="#333" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="M 246 312 Q 230 340 238 362 Q 226 372 216 358" fill="none" stroke="#A9B8D0" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="300" cy="298" rx="23" ry="33" fill="#FFB9C8" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="256" cy="290" rx="6" ry="8" fill="#333"/><circle cx="257.8" cy="287" r="2.4" fill="white"/>
+      <path d="M 262 320 Q 272 324 278 314" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 164 506 Q 200 500 192 468" fill="none" stroke="#333" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M 164 506 Q 200 500 192 468" fill="none" stroke="#FFB347" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="192" cy="464" r="9" fill="#A9622E" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="118" cy="500" rx="54" ry="33" fill="#FFB347" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="78" cy="532" rx="20" ry="10" fill="#FFB347" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="128" cy="534" rx="20" ry="10" fill="#FFB347" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="126" cy="462" r="16" fill="#C9622E" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="118" cy="487" r="16" fill="#C9622E" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="97" cy="502" r="16" fill="#C9622E" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="71" cy="502" r="16" fill="#C9622E" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="50" cy="487" r="16" fill="#C9622E" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="42" cy="462" r="16" fill="#C9622E" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="50" cy="437" r="16" fill="#C9622E" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="71" cy="422" r="16" fill="#C9622E" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="97" cy="422" r="16" fill="#C9622E" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="118" cy="437" r="16" fill="#C9622E" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="84" cy="462" r="39" fill="#FFB347" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="58" cy="432" r="9" fill="#FFB347" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="110" cy="432" r="9" fill="#FFB347" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="70" cy="456" rx="6" ry="8" fill="#333"/><circle cx="71.8" cy="453" r="2.4" fill="white"/>
+      <ellipse cx="98" cy="456" rx="6" ry="8" fill="#333"/><circle cx="99.8" cy="453" r="2.4" fill="white"/>
+      <ellipse cx="84" cy="476" rx="17" ry="12" fill="#FFF0C9" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 78 468 H 90 L 84 475 Z" fill="#333" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 76 480 Q 84 487 92 480" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 216 508 Q 214 452 310 450 Q 424 446 424 500 V 552 Q 214 566 216 508 Z" fill="#6CC8F0" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 250 512 L 266 494 L 282 512 L 300 484 L 316 506 L 332 482 L 348 504 L 362 484 L 378 506 L 392 490 L 414 520 Z" fill="#2E9E4F" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 226 520 Q 226 502 254 502 H 296 Q 404 494 418 528 Q 330 548 240 542 Q 226 538 226 520 Z" fill="#7ED67E" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="294" cy="498" r="12" fill="#7ED67E" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="294" cy="497" rx="5.4" ry="7.2" fill="#333"/><circle cx="295.62" cy="494.3" r="2.16" fill="white"/>
+      <path d="M 230 526 Q 268 534 300 524" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 244 529 l 5 8 l 5 -7 Z M 262 531 l 5 8 l 5 -8 Z" fill="#FFFFFF"/>
+      <circle cx="238" cy="511" r="2.6" fill="#333"/>
+      <path d="M 240 556 Q 256 550 272 556 M 340 554 Q 356 548 372 554" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 20 420 L 14 402 M 26 420 V 398 M 32 420 L 40 404 M 200 424 L 194 406 M 206 424 V 402 M 212 424 L 220 408" fill="none" stroke="#2E9E4F" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`
+  },
+  { nombre: '👸 Princesa', fondo: '#FFE9F3', colores: {
+    castillo: '#C9B6FF', techo: '#A855F7', bandera: '#FF4757', estrella: '#FFD700', pelo: '#A9622E', piel: '#FFDCC4', cachetes: '#FF9EB5', corona: '#FFD700', gema: '#FF4757',
+    zapatos: '#A855F7', pollera: '#FFC1DD', volado: '#FF69B4', sobrefalda: '#FF69B4', puntilla: '#FFFFFF', corazon: '#FF4757', corset: '#FF69B4', 'corset-centro': '#FFC1DD',
+    manga: '#FF69B4', collar: '#1E90FF', mono: '#A855F7', 'mono-centro': '#FFD700', 'ala-arriba': '#1E90FF', 'ala-abajo': '#4ECDC4' } },
+  { nombre: '⛸️ Patinadora', fondo: '#FFFFFF', colores: {
+    cielo: '#A9DBFF', monte: '#D5E9FF', nieve: '#FFFFFF', hielo: '#BFF0FF', copo: '#EAF7FF', pino: '#2E9E4F', chimenea: '#C0504D', cabana: '#D9955B', 'cabana-puerta': '#8B4513', techo: '#C0504D', 'techo-nieve': '#FFFFFF', ventana: '#FFE066',
+    arbol: '#2EB872', 'arbol-estrella': '#FFD700', bola1: '#FF4757', bola2: '#FFD700', bola3: '#1E90FF', bola4: '#FF69B4', bola5: '#FF4757', bola6: '#FFD700', bola7: '#A855F7',
+    'regalo1-caja': '#A855F7', 'regalo1-tapa': '#A855F7', 'regalo2-caja': '#FF69B4', 'regalo2-tapa': '#FF69B4', 'regalo3-caja': '#FF4757', 'regalo3-tapa': '#FF4757', 'regalo1-cinta': '#FFD700', 'regalo2-cinta': '#FFFFFF', 'regalo3-cinta': '#FFD700',
+    galera: '#444B6E', 'galera-cinta': '#FF4757', 'mun-bufanda': '#2ED573', zanahoria: '#FF7F50', boton: '#444B6E', 'mun-guante': '#FF4757',
+    perro: '#FFE3B8', 'perro-cola': '#B9743A', 'perro-oreja': '#B9743A', 'perro-mancha': '#B9743A', 'perro-hocico': '#FFFFFF', 'perro-pecho': '#FFFFFF', 'perro-bufanda': '#1E90FF',
+    medias: '#FFF0C9', patin: '#FFFFFF', suela: '#8B4513', cuchilla: '#C5CDD8', 'patin1-piel': '#FF69B4', 'patin2-piel': '#FF69B4', enagua: '#A855F7', saco: '#FF4757', 'saco-piel': '#FFFFFF', 'saco-boton': '#FFD700', guante: '#A855F7', puno: '#FFFFFF',
+    cinturon: '#444B6E', hebilla: '#FFD700', bolsillo: '#FF7F8C', pelo: '#A9622E', bufanda: '#FFD700', colita: '#A855F7', piel: '#FFDCC4', cachetes: '#FF9EB5', orejera: '#A855F7' } },
+  { nombre: '🔢 Números', cols: 2, filas: 5, corrimiento: -0.31, svg: `
+    <svg viewBox="0 0 420 560" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="0" width="211" height="113" fill="#FFF0A8"/>
+      <rect x="210" y="0" width="211" height="113" fill="#BDE6FF"/>
+      <rect x="0" y="112" width="211" height="113" fill="#D9F5C9"/>
+      <rect x="210" y="112" width="211" height="113" fill="#FFD6E8"/>
+      <rect x="0" y="224" width="211" height="113" fill="#E3D4FF"/>
+      <rect x="210" y="224" width="211" height="113" fill="#FFE0C2"/>
+      <rect x="0" y="336" width="211" height="113" fill="#BDE6FF"/>
+      <rect x="210" y="336" width="211" height="113" fill="#FFF0A8"/>
+      <rect x="0" y="448" width="211" height="113" fill="#FFD6E8"/>
+      <rect x="210" y="448" width="211" height="113" fill="#D9F5C9"/>
+      <g transform="translate(81 4) scale(0.74)"><path d="M 14 26 L 36 8 V 92" fill="none" stroke="#333" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"/><path d="M 14 26 L 36 8 V 92" fill="none" stroke="#FF4757" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <g transform="translate(291 4) scale(0.74)"><path d="M 8 30 C 8 0 56 0 54 32 C 52 54 10 72 8 92 H 56" fill="none" stroke="#333" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"/><path d="M 8 30 C 8 0 56 0 54 32 C 52 54 10 72 8 92 H 56" fill="none" stroke="#1E90FF" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <g transform="translate(81 116) scale(0.74)"><path d="M 10 18 C 22 0 54 4 52 28 C 50 46 32 48 26 48 C 40 48 58 54 56 72 C 54 98 18 98 6 80" fill="none" stroke="#333" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"/><path d="M 10 18 C 22 0 54 4 52 28 C 50 46 32 48 26 48 C 40 48 58 54 56 72 C 54 98 18 98 6 80" fill="none" stroke="#FF7F50" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <g transform="translate(291 116) scale(0.74)"><path d="M 42 92 V 8 L 6 64 H 58" fill="none" stroke="#333" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"/><path d="M 42 92 V 8 L 6 64 H 58" fill="none" stroke="#A855F7" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <g transform="translate(81 228) scale(0.74)"><path d="M 52 8 H 16 L 12 44 C 30 34 58 42 56 66 C 54 96 20 98 6 82" fill="none" stroke="#333" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"/><path d="M 52 8 H 16 L 12 44 C 30 34 58 42 56 66 C 54 96 20 98 6 82" fill="none" stroke="#FF69B4" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <g transform="translate(291 228) scale(0.74)"><path d="M 46 8 C 22 20 8 44 8 66 C 8 100 56 100 56 68 C 56 40 14 40 9 62" fill="none" stroke="#333" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"/><path d="M 46 8 C 22 20 8 44 8 66 C 8 100 56 100 56 68 C 56 40 14 40 9 62" fill="none" stroke="#2EB872" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <g transform="translate(81 340) scale(0.74)"><path d="M 6 8 H 56 L 24 92" fill="none" stroke="#333" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"/><path d="M 6 8 H 56 L 24 92" fill="none" stroke="#1E90FF" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <g transform="translate(291 340) scale(0.74)"><path d="M 32 48 C 4 40 6 8 32 8 C 58 8 60 40 32 48 C 0 56 2 92 32 92 C 62 92 64 56 32 48 Z" fill="none" stroke="#333" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"/><path d="M 32 48 C 4 40 6 8 32 8 C 58 8 60 40 32 48 C 0 56 2 92 32 92 C 62 92 64 56 32 48 Z" fill="none" stroke="#A855F7" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <g transform="translate(81 452) scale(0.74)"><path d="M 54 34 C 54 2 8 2 8 34 C 8 60 50 60 54 36 C 56 60 46 82 26 92" fill="none" stroke="#333" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"/><path d="M 54 34 C 54 2 8 2 8 34 C 8 60 50 60 54 36 C 56 60 46 82 26 92" fill="none" stroke="#FF4757" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <g transform="translate(271 452) scale(0.74)"><path d="M 14 26 L 36 8 V 92" fill="none" stroke="#333" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"/><path d="M 14 26 L 36 8 V 92" fill="none" stroke="#2EB872" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <g transform="translate(306 452) scale(0.74)"><path d="M 32 8 C 0 8 0 92 32 92 C 64 92 64 8 32 8 Z" fill="none" stroke="#333" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"/><path d="M 32 8 C 0 8 0 92 32 92 C 64 92 64 8 32 8 Z" fill="none" stroke="#2EB872" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <text x="105" y="102" text-anchor="middle" font-family="Arial Rounded MT Bold, Chalkboard SE, Nunito, Arial, sans-serif" font-weight="700" font-size="21" fill="#333">uno</text>
+      <text x="315" y="102" text-anchor="middle" font-family="Arial Rounded MT Bold, Chalkboard SE, Nunito, Arial, sans-serif" font-weight="700" font-size="21" fill="#333">dos</text>
+      <text x="105" y="214" text-anchor="middle" font-family="Arial Rounded MT Bold, Chalkboard SE, Nunito, Arial, sans-serif" font-weight="700" font-size="21" fill="#333">tres</text>
+      <text x="315" y="214" text-anchor="middle" font-family="Arial Rounded MT Bold, Chalkboard SE, Nunito, Arial, sans-serif" font-weight="700" font-size="21" fill="#333">cuatro</text>
+      <text x="105" y="326" text-anchor="middle" font-family="Arial Rounded MT Bold, Chalkboard SE, Nunito, Arial, sans-serif" font-weight="700" font-size="21" fill="#333">cinco</text>
+      <text x="315" y="326" text-anchor="middle" font-family="Arial Rounded MT Bold, Chalkboard SE, Nunito, Arial, sans-serif" font-weight="700" font-size="21" fill="#333">seis</text>
+      <text x="105" y="438" text-anchor="middle" font-family="Arial Rounded MT Bold, Chalkboard SE, Nunito, Arial, sans-serif" font-weight="700" font-size="21" fill="#333">siete</text>
+      <text x="315" y="438" text-anchor="middle" font-family="Arial Rounded MT Bold, Chalkboard SE, Nunito, Arial, sans-serif" font-weight="700" font-size="21" fill="#333">ocho</text>
+      <text x="105" y="550" text-anchor="middle" font-family="Arial Rounded MT Bold, Chalkboard SE, Nunito, Arial, sans-serif" font-weight="700" font-size="21" fill="#333">nueve</text>
+      <text x="315" y="550" text-anchor="middle" font-family="Arial Rounded MT Bold, Chalkboard SE, Nunito, Arial, sans-serif" font-weight="700" font-size="21" fill="#333">diez</text>
+    </svg>`
+  },
+];
+const PUZZLE_COLS = 2, PUZZLE_FILAS = 3; // 6 piezas, salvo que el rompecabezas diga otra cosa
+let puzzleActual = 0;
+let puzzle = null; // { img, cols, filas, bordesV, bordesH, orden, puestas }
+
+function goPuzzle() {
+  show('screen-puzzle');
+  nuevoPuzzle();
+}
+
+function cambiarPuzzle(paso) {
+  puzzleActual = (puzzleActual + paso + PUZZLES.length) % PUZZLES.length;
+  nuevoPuzzle();
+}
+
+function nuevoPuzzle() {
+  const def = PUZZLES[puzzleActual];
+  const cols = def.cols || PUZZLE_COLS, filas = def.filas || PUZZLE_FILAS;
+  const signo = () => Math.random() < 0.5 ? 1 : -1;
+  const orden = Array.from({ length: cols * filas }, (_, i) => i);
+  for (let i = orden.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [orden[i], orden[j]] = [orden[j], orden[i]];
+  }
+  const nuevo = {
+    cols, filas, orden, puestas: new Set(), img: new Image(),
+    bordesV: Array.from({ length: cols * filas }, signo), // encastre con la pieza de la derecha
+    bordesH: Array.from({ length: cols * filas }, signo), // encastre con la pieza de abajo
+  };
+  puzzle = nuevo;
+
+  const caja = document.createElement('div');
+  caja.innerHTML = def.svg || DIBUJOS.find(d => d.nombre === def.nombre).svg;
+  const svg = caja.querySelector('svg');
+  const [, , w, h] = svg.getAttribute('viewBox').split(' ').map(Number);
+  nuevo.corrimiento = def.corrimiento || 0; // corre los encastres de arriba y abajo, en anchos de pieza
+  nuevo.fondo = def.fondo || '#FFFFFF';
+  nuevo.aspecto = w / h;
+  svg.setAttribute('width', w * 3);
+  svg.setAttribute('height', h * 3);
+  const claves = Object.keys(def.colores || {}).sort((a, b) => b.length - a.length);
+  svg.querySelectorAll('[data-zona]').forEach(el => {
+    const clave = claves.find(k => el.dataset.zona.startsWith(k));
+    if (clave) el.setAttribute('fill', def.colores[clave]);
+  });
+  nuevo.img.onload = () => { if (puzzle === nuevo) dibujarPuzzle(); };
+  nuevo.img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+}
+
+// Un lado de la pieza, con encastre hacia afuera (s=1), hacia adentro (s=-1) o recto (s=0)
+function ladoPieza(path, x0, y0, x1, y1, s, t, corrido = 0) {
+  const largo = Math.hypot(x1 - x0, y1 - y0);
+  const dx = (x1 - x0) / largo, dy = (y1 - y0) / largo;
+  const p = (u, v) => {
+    const a = largo / 2 + corrido + u * t, b = v * t * s;
+    return [x0 + dx * a + dy * b, y0 + dy * a - dx * b];
+  };
+  if (s) {
+    path.lineTo(...p(-0.5, 0));
+    path.bezierCurveTo(...p(-0.25, 0.1), ...p(-0.75, 0.45), ...p(-0.55, 0.7));
+    path.bezierCurveTo(...p(-0.45, 1.2), ...p(0.45, 1.2), ...p(0.55, 0.7));
+    path.bezierCurveTo(...p(0.75, 0.45), ...p(0.25, 0.1), ...p(0.5, 0));
+  }
+  path.lineTo(x1, y1);
+}
+
+function formaPieza(i, w, h, t) {
+  const { cols, filas, bordesV, bordesH, corrimiento } = puzzle;
+  const c = i % cols, f = Math.floor(i / cols);
+  const path = new Path2D();
+  path.moveTo(0, 0);
+  ladoPieza(path, 0, 0, w, 0, f ? -bordesH[i - cols] : 0, t, corrimiento * w);
+  ladoPieza(path, w, 0, w, h, c < cols - 1 ? bordesV[i] : 0, t);
+  ladoPieza(path, w, h, 0, h, f < filas - 1 ? bordesH[i] : 0, t, -corrimiento * w);
+  ladoPieza(path, 0, h, 0, 0, c ? -bordesV[i - 1] : 0, t);
+  path.closePath();
+  return path;
+}
+
+function crearCanvas(ancho, alto) {
+  const cv = document.createElement('canvas');
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(ancho * dpr);
+  cv.height = Math.round(alto * dpr);
+  cv.style.width = ancho + 'px';
+  cv.style.height = alto + 'px';
+  const cx = cv.getContext('2d');
+  cx.scale(dpr, dpr);
+  return [cv, cx];
+}
+
+function dibujarPuzzle() {
+  const area = document.getElementById('puzzle-area');
+  area.innerHTML = '<div class="puzzle-fiesta">🎉⭐🎉</div>';
+  const { cols, filas, img, aspecto, fondo, puestas } = puzzle;
+  const bandeja = Math.min(150, area.clientHeight * 0.22);
+  const altoMax = area.clientHeight - bandeja - 24;
+  const W = Math.min(area.clientWidth - 28, altoMax * aspecto), H = W / aspecto;
+  const X = (area.clientWidth - W) / 2, Y = 12 + (altoMax - H) / 2;
+  const w = W / cols, h = H / filas, t = Math.min(w, h) * 0.24, pad = t * 1.15;
+
+  // Tablero con el dibujo clarito de guía y los cortes marcados
+  const [tablero, tx] = crearCanvas(W, H);
+  tablero.className = 'puzzle-tablero';
+  tablero.style.transform = `translate(${X}px, ${Y}px)`;
+  tx.globalAlpha = 0.22;
+  tx.fillStyle = fondo;
+  tx.fillRect(0, 0, W, H);
+  tx.drawImage(img, 0, 0, W, H);
+  tx.globalAlpha = 1;
+  tx.strokeStyle = '#B9C6D6';
+  tx.lineWidth = 1.5;
+  area.appendChild(tablero);
+
+  const piezas = {};
+  for (let i = 0; i < cols * filas; i++) {
+    const cx0 = (i % cols) * w, cy0 = Math.floor(i / cols) * h;
+    const forma = formaPieza(i, w, h, t);
+    tx.save();
+    tx.translate(cx0, cy0);
+    tx.stroke(forma);
+    tx.restore();
+
+    const [cv, cx] = crearCanvas(w + pad * 2, h + pad * 2);
+    cx.translate(pad, pad);
+    cx.save();
+    cx.clip(forma);
+    cx.fillStyle = fondo;
+    cx.fillRect(-pad, -pad, w + pad * 2, h + pad * 2);
+    cx.drawImage(img, -cx0, -cy0, W, H);
+    cx.restore();
+    cx.strokeStyle = 'rgba(0,0,0,0.35)';
+    cx.lineWidth = 1.5;
+    cx.stroke(forma);
+    cv.className = 'puzzle-pieza';
+    piezas[i] = { el: cv, x: X + cx0 - pad, y: Y + cy0 - pad };
+  }
+
+  const mover = (el, x, y, k) => { el.style.transform = `translate(${x}px, ${y}px) scale(${k})`; };
+  const lugares = 3; // pocas piezas a la vista a la vez
+  const visibles = [];
+
+  function encajar(i) {
+    const { el, x, y } = piezas[i];
+    el.classList.add('puesta');
+    mover(el, x, y, 1);
+  }
+
+  function ponerEnBandeja(i, lugar) {
+    const { el } = piezas[i];
+    const anchoLugar = area.clientWidth / lugares, pw = w + pad * 2, ph = h + pad * 2;
+    const k = Math.min(1, (anchoLugar - 4) / pw, bandeja / ph);
+    mover(el, anchoLugar * (lugar + 0.5) - pw * k / 2, area.clientHeight - bandeja / 2 - ph * k / 2 - 4, k);
+  }
+
+  function llenarBandeja() {
+    for (let lugar = 0; lugar < lugares; lugar++) {
+      if (visibles[lugar] !== undefined) continue;
+      const i = puzzle.orden.find(n => !puestas.has(n) && !visibles.includes(n));
+      if (i === undefined) continue;
+      visibles[lugar] = i;
+      ponerEnBandeja(i, lugar);
+      area.appendChild(piezas[i].el);
+    }
+    if (puestas.size === cols * filas) area.querySelector('.puzzle-fiesta').classList.add('active');
+  }
+
+  function agarrar(i, e) {
+    if (area.querySelector('.agarrada')) return;
+    e.preventDefault();
+    const pieza = piezas[i], caja = area.getBoundingClientRect();
+    let x, y;
+    const seguir = ev => {
+      if (ev.pointerId !== e.pointerId) return;
+      x = ev.clientX - caja.left - w / 2 - pad;
+      y = ev.clientY - caja.top - h / 2 - pad;
+      mover(pieza.el, x, y, 1);
+    };
+    const soltar = ev => {
+      if (ev.pointerId !== e.pointerId) return;
+      window.removeEventListener('pointermove', seguir);
+      window.removeEventListener('pointerup', soltar);
+      window.removeEventListener('pointercancel', soltar);
+      pieza.el.classList.remove('agarrada');
+      const lugar = visibles.indexOf(i);
+      if (ev.type === 'pointerup' && Math.hypot(x - pieza.x, y - pieza.y) < Math.min(w, h) * 0.5) {
+        puestas.add(i);
+        visibles[lugar] = undefined;
+        encajar(i);
+        llenarBandeja();
+      } else {
+        ponerEnBandeja(i, lugar);
+      }
+    };
+    pieza.el.classList.add('agarrada');
+    seguir(e);
+    window.addEventListener('pointermove', seguir);
+    window.addEventListener('pointerup', soltar);
+    window.addEventListener('pointercancel', soltar);
+  }
+
+  Object.keys(piezas).forEach(k => {
+    const i = Number(k);
+    piezas[i].el.addEventListener('pointerdown', e => agarrar(i, e));
+    if (puestas.has(i)) { encajar(i); area.appendChild(piezas[i].el); }
+  });
+  llenarBandeja();
+}
+
 // ===== MODAL =====
 function askClear(target) {
   clearTarget = target;
@@ -743,9 +2057,10 @@ function closeModal() {
   clearTarget = null;
 }
 function confirmClear() {
+  const target = clearTarget;
   closeModal();
-  if (clearTarget === 'deditos') clearCanvas();
-  else if (clearTarget === 'colorear') clearColorear();
+  if (target === 'deditos') clearCanvas();
+  else if (target === 'colorear') clearColorear();
 }
 
 // ===== TOAST =====
@@ -758,11 +2073,8 @@ function showToast(msg) {
 
 // ===== RESIZE =====
 window.addEventListener('resize', () => {
-  if (document.getElementById('screen-deditos').classList.contains('active')) {
-    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    initCanvas();
-    ctx.putImageData(imageData, 0, 0);
-  }
+  if (document.getElementById('screen-deditos').classList.contains('active')) ajustarCanvas();
+  if (document.getElementById('screen-puzzle').classList.contains('active') && puzzle.img.complete) dibujarPuzzle();
 });
 
 // Mostrar home al inicio
