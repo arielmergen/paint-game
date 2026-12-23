@@ -146,7 +146,6 @@
 
     .btn-home { background: #FFE066; }
     .btn-clear { background: #FF6B6B; color: white; }
-    .btn-save  { background: #2ED573; color: white; }
     .btn-undo  { background: #E8E8E8; }
 
     .topbar-title {
@@ -339,26 +338,6 @@
     .modal-btn-yes { background: #E8E8E8; color: #333; padding: 12px 14px; font-size: 16px; }
     .modal-btn-yes span { font-size: 28px; }
 
-    /* ===== TOAST ===== */
-    .toast {
-      position: fixed;
-      bottom: 100px;
-      left: 50%;
-      transform: translateX(-50%) translateY(40px);
-      background: #2C2C2C;
-      color: white;
-      padding: 14px 24px;
-      border-radius: 50px;
-      font-size: 18px;
-      font-weight: 700;
-      opacity: 0;
-      transition: all 0.3s;
-      z-index: 200;
-      pointer-events: none;
-      white-space: nowrap;
-    }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
     /* En Colorear se pinta la zona entera: el tamaño del pincel no se usa */
     #palette-colorear .brush-sizes { display: none; }
 
@@ -395,7 +374,7 @@
         position: absolute;
         top: calc(8px + env(safe-area-inset-top));
         left: 60px;
-        right: 176px;
+        right: 118px;
         z-index: 11;
         padding: 0;
         justify-content: center;
@@ -443,7 +422,6 @@
     <div class="topbar-actions">
       <button class="btn-icon btn-undo" onclick="undo()" id="btn-undo">↩️</button>
       <button class="btn-icon btn-clear" onclick="askClear('deditos')">🗑️</button>
-      <button class="btn-icon btn-save" onclick="saveCanvas()">💾</button>
     </div>
   </div>
   <canvas id="canvas-deditos"></canvas>
@@ -458,7 +436,6 @@
     <div class="topbar-actions">
       <button class="btn-icon btn-undo" onclick="undoColorear()">↩️</button>
       <button class="btn-icon btn-clear" onclick="askClear('colorear')">🗑️</button>
-      <button class="btn-icon btn-save" onclick="saveColorear()">💾</button>
     </div>
   </div>
   <div id="svg-container"></div>
@@ -492,9 +469,6 @@
     </div>
   </div>
 </div>
-
-<!-- TOAST -->
-<div class="toast" id="toast"></div>
 
 <script>
 // ===== COLORES =====
@@ -700,14 +674,6 @@ function clearCanvas() {
   ctx.fillStyle = '#FFFFFF';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   guardarLienzo();
-}
-
-function saveCanvas() {
-  const link = document.createElement('a');
-  link.download = 'mi-dibujo.png';
-  link.href = canvas.toDataURL();
-  link.click();
-  showToast('✅ ¡Guardado!');
 }
 
 // ===== SVG DIBUJOS =====
@@ -1420,20 +1386,6 @@ function clearColorear() {
   aplicarColores({});
 }
 
-function saveColorear() {
-  const svg = document.querySelector('#svg-container svg');
-  if (!svg) return;
-  const svgData = new XMLSerializer().serializeToString(svg);
-  const blob = new Blob([svgData], { type: 'image/svg+xml' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.download = `mi-dibujo-${DIBUJOS[dibujoActual].nombre}.svg`;
-  link.href = url;
-  link.click();
-  URL.revokeObjectURL(url);
-  showToast('✅ ¡Guardado!');
-}
-
 // ===== ROMPECABEZAS =====
 // Con svg propio (ya coloreado), o un dibujo de Colorear con sus colores por zona: vale el prefijo más largo que coincida con data-zona
 const PUZZLES = [
@@ -2061,14 +2013,6 @@ function confirmClear() {
   closeModal();
   if (target === 'deditos') clearCanvas();
   else if (target === 'colorear') clearColorear();
-}
-
-// ===== TOAST =====
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2200);
 }
 
 // ===== RESIZE =====
